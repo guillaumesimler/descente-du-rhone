@@ -41,7 +41,7 @@ function loadGame(disk = DISK) {
   try { s = JSON.parse(disk.getItem(KEY)); } catch (e) { }
   if (!s || typeof s !== 'object') s = {};
   const G = { v: 1, sound: s.sound !== false, email: typeof s.email === 'string' ? s.email : '', current: PLAYERS[s.current] ? s.current : null, profiles: {} };
-  for (const id in PLAYERS) if (s.profiles && s.profiles[id]) G.profiles[id] = mergeProfile(s.profiles[id]);
+  for (const id in PLAYERS) if (s.profiles && s.profiles[id]) { G.profiles[id] = mergeProfile(s.profiles[id]); G.profiles[id].id = id; }
   return G;
 }
 function saveGame(G, disk = DISK) { try { disk.setItem(KEY, JSON.stringify(G)); return true; } catch (e) { return false; } }
@@ -57,7 +57,7 @@ function pirouetteMisses(disk = DISK) {
 }
 function openProfile(G, id, now = new Date(), disk = DISK) {
   if (!G.profiles[id]) {
-    const P = G.profiles[id] = mergeProfile({ created: now.toISOString() });
+    const P = G.profiles[id] = mergeProfile({ created: now.toISOString() }); P.id = id;
     if (id === 'elena') P.miss = pirouetteMisses(disk);
   }
   G.current = id;
@@ -112,6 +112,7 @@ function markDone(P, id, now) { const d = P.done[id]; if (d) { d.last = now.toIS
 /* ---------- Les étapes de rivière : règles fixées par la spec § 4, ne pas les régler ---------- */
 const N_Q = 12, MAX_FALLS = 3, N_MISSES = 3;
 const LIMIT = { m: 8, gc: 12, gt: 25, s: 25 };         // secondes
+const LIMIT_FOR = { sarah: { m: 15, gc: 15, gt: 30, s: 30 } };   // temps propres à un profil
 const PAY = { m: 1, g: 2, s: 3 }, ELAN = 1, STAGE_BONUS = 15, STOP_PAY = 2, STOP_BONUS = 10;
 const PADDLE_ELANS = 9, PASS = 6, STOP_N = 8, STOP_LIMIT = 20;
 /* m : les quatre formes de calcul ; g : la forme de grammaire ; stars : les mots ; fresh : mots nouveaux au moins */
@@ -124,7 +125,7 @@ const STAGES = {
   6: { m: ['mul', 'div', 'gapm', 'gapd'], g: 'verbtype', stars: [2, 3], fresh: 2 }
 };
 const FORM_KIND = f => ['mul', 'div', 'gapm', 'gapd'].includes(f) ? 'm' : f === 'word' ? 's' : 'g';
-const limitOf = q => q.form === 'word' ? LIMIT.s : FORM_KIND(q.form) === 'm' ? LIMIT.m : q.form.endsWith('type') ? LIMIT.gt : LIMIT.gc;
+const limitOf = (q, P) => { const L = (P && LIMIT_FOR[P.id]) || LIMIT; return q.form === 'word' ? L.s : FORM_KIND(q.form) === 'm' ? L.m : q.form.endsWith('type') ? L.gt : L.gc; };
 const FORM_TAKES = { mul: 'f', div: 'd', gapm: 'fd', gapd: 'd', gate2: 'g', gate6: 'g', gatetype: 'g', verb: 'v', verbtype: 'v', word: 'w' };
 /* L'astrolabe complet donne un chavirage de plus à l'étape 6 : seul effet, à chaque essai. Aucun trésor de la boutique n'entre ici. */
 const astrolabe = P => P.pieces >= PASS;
@@ -288,7 +289,7 @@ function advance(P, run) { run.i++; run.phase = 'ask'; if (run.i >= N_Q) run.ove
 /* ok : juste ; t : secondes, ou null si le temps est écoulé. Renvoie ce que la réponse a rapporté. */
 function answerStage(P, run, ok, t, now = new Date()) {
   if (run.over || run.phase !== 'ask') return null;
-  const q = stageQ(run), kind = FORM_KIND(q.form), lim = limitOf(q), out = { ok, elan: false, pay: 0 };
+  const q = stageQ(run), kind = FORM_KIND(q.form), lim = limitOf(q, P), out = { ok, elan: false, pay: 0 };
   const s = P.stats[kind] = P.stats[kind] || { n: 0, ok: 0, t: [] };
   s.n++; if (ok) s.ok++; if (t != null) s.t = s.t.concat(Math.round(t * 10) / 10).slice(-300);
   if (ok) {

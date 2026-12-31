@@ -132,7 +132,7 @@ function ask() {
   Object.assign(U, { q, view: v, input: '', opts: q.opts, on: answered, locked: false });
   hud(); el('scene').className = 'scene'; setCard(clockHTML + bodyHTML(v, q.opts), 'q-' + v.ui); showInput();
   if (v.word) later(() => replay(false), 200);
-  startClock(limitOf(q), () => answered(null));
+  startClock(limitOf(q, me()), () => answered(null));
 }
 function showInput() { const t = el('typed'), a = el('ans'); if (t) t.textContent = U.input; if (a && U.view.ui === 'pad') a.textContent = U.input || '?'; }
 function press(k) {

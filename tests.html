@@ -54,6 +54,10 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
       qs.forEach(q => { const x = view(q); ok(x.answer && x.answer !== 'undefined' && x.right, q.key + ' : vue'); if (q.key[0] === 'd') { const [c, d] = divParts(q.key); ok(c % d === 0 && d >= 2 && d <= 10 && c / d >= 2 && c / d <= 10, q.key + ' : pas exacte'); } if (x.ui === 'pad') { const [l, rr] = x.show.replace(/<span.*?<\/span>/, x.answer).split(' = '), m = l.split(' '); ok((m[1] === '×' ? m[0] * m[2] : m[0] / m[2]) === +rr, q.key + ' ' + q.form + ' : calcul faux'); } });
     }
     ok(LIMIT.m === 8 && LIMIT.gc === 12 && LIMIT.gt === 25 && LIMIT.s === 25, 'temps');
+    { const disk = new FakeDisk(), g = loadGame(disk), at = p => ['mul', 'div', 'gapm', 'gapd', 'gate2', 'gate6', 'verb', 'gatetype', 'verbtype', 'word'].map(form => limitOf({ form }, p)).join();
+      const E = '8,8,8,8,12,12,12,25,25,25', S = '15,15,15,15,15,15,15,30,30,30'; ok(at(openProfile(g, 'elena', D(1), disk)) === E, 'temps Elena'); ok(at(openProfile(g, 'sarah', D(1), disk)) === S, 'temps Sarah');
+      delete g.profiles.sarah.id; delete g.profiles.elena.id; saveGame(g, disk); const h = loadGame(disk); ok(at(h.profiles.sarah) === S && at(h.profiles.elena) === E, 'temps après une ancienne sauvegarde');
+      const P = h.profiles.sarah, r = startStage(P, '1', D(1)), l = limitOf(stageQ(r), P); ok(answerStage(P, r, true, l / 2, D(1)).elan, 'élan Sarah à la moitié'); const l2 = limitOf(stageQ(r), P); ok(!answerStage(P, r, true, l2 / 2 + .1, D(1)).elan, 'élan Sarah trop tard'); }
   });
   await T('Étapes : gagnée avec 3 chavirages, perdue au 4e ; étape 6 avec astrolabe, gagnée avec 4, perdue au 5e', ok => {
     for (const id of STAGE_IDS) for (let m = 0; m <= 5; m++) { const P = fresh('sarah'), { r, out } = play(P, id, m); ok(out.won === (m <= 3), `${id} avec ${m}`); if (out.won) ok(r.right + r.falls === 12, id + ' : pas 12 questions'); else ok(r.falls === 4, id + ' : perdue à ' + r.falls); }
