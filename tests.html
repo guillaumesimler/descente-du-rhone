@@ -30,12 +30,13 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
       B.questions.forEach(q => { ids.push(q.id); const c = [q.a, ...q.o]; ok(c.length === 4 && new Set(c.map(x => x.trim().toLowerCase())).size === 4, q.id + ' : choix'); ok(q.e && B.draw[q.lesson], q.id + ' : explication ou leçon'); });
       ok(Object.values(B.draw).reduce((a, x) => a + x, 0) === 8, b + ' : total du tirage');
       for (const [l, k] of Object.entries(B.draw)) { ok(B.questions.filter(q => q.lesson === l).length >= k, b + ' ' + l + ' : pas assez de questions'); ok(B.lieu[l] && B.lieu[l].length >= 1 && B.lieu[l].every(Boolean), b + ' ' + l + ' : lieu'); } }
-    ok(raw.geneve.questions.length === 45 && raw.lyon.questions.length === 35 && raw.valence.questions.length === 22 && raw.words.length === 12, 'nombre de questions');
+    ok(raw.geneve.questions.length === 45 && raw.lyon.questions.length === 35 && raw.valence.questions.length === 22 && raw.words.length === 13, 'nombre de questions');
     raw.words.forEach(w => { ids.push(w.id); const g = w.gap.match(/^(.*)\[(.*)\](.*)$/); ok(g && g[1] + g[2] + g[3] === w.w, w.id + ' : gap'); ok([1, 2, 3].includes(w.s), w.id + ' : étoiles'); });
     ok(new Set(ids).size === ids.length, 'id en double'); ids.forEach(i => ok(!pir.has(i) && !/^d(6a|6b|7_|3_)\d/.test(i), i + ' existe dans Pirouette'));
   });
   await T('Contenu copié : chaque mot, porte et verbe se joue et sa bonne réponse est acceptée', ok => {
     const kb = new Set(KB.join('') + ' ');
+    { const er = { key: 'w:archer', form: 'word' }, et = { key: 'w:archet', form: 'word' }; ok(!typedOk(er, 'archet') && !typedOk(et, 'archer'), 'archer et archet confondus'); ok(/flèches/.test(view(er).hint) && /violon/.test(view(et).hint), 'archer et archet sans indice'); }
     WORDS.forEach(w => { const q = { key: 'w:' + w.id, form: 'word' }, x = view(q); ok(typedOk(q, x.answer) && typedOk(q, w.w) && typedOk(q, w.w.toUpperCase()), w.id); w.alt.forEach(a => ok(!typedOk(q, w.gap.replace(/\[.*\]/, a)), w.id + ' accepte ' + a)); [...x.answer.toLowerCase()].forEach(c => ok(kb.has(c), `${w.id} : pas de touche ${c}`)); });
     MOTS.gates.forEach(g => ['gate2', 'gate6', 'gatetype'].forEach(form => { const q = dress({ key: 'g:' + g.id, form }), x = view(q); ok(answerOk(q, x.answer), g.id); if (q.opts) ok(q.opts.filter(o => o === x.answer).length === 1, g.id + ' choix'); }));
     VERB_KEYS.forEach(k => { const q = dress({ key: k, form: 'verb' }), a = view(q).answer; ok(new Set(q.opts).size === 4 && q.opts.filter(o => o === a).length === 1, k + ' choix'); ok(typedOk({ key: k, form: 'verbtype', pron: 0 }, a), k); [...a].forEach(c => ok(kb.has(c), k + ' touche ' + c)); });

@@ -4,7 +4,7 @@
 
 ## L'histoire
 
-Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-Père et Grand-Mère en kayak : l'Arve de Sallanches à Genève, puis le Rhône jusqu'à Bollène. Le fleuve mélange les époques.
+Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-Père et Grand-Mère en mono-kayak : l'Arve de Sallanches à Genève, puis le Rhône jusqu'à Bollène. Le fleuve mélange les époques.
 
 - **Elena** pagaie avec Pirouette, la Lanex. Son compagnon à acheter est un castor.
 - **Sarah** pagaie avec Vesper, la Loup-resqueur. Son compagnon à acheter est une loutre.
@@ -24,7 +24,7 @@ Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-P�
 
 - Toujours 12 questions : 4 de calcul, 4 de grammaire, 4 d'orthographe, jamais trois du même genre de suite.
 - Temps : calcul 8 s, grammaire au choix 12 s, grammaire écrite 25 s, orthographe 25 s.
-- Une erreur ou le temps écoulé : le kayak chavire. La réponse et sa règle s'affichent, puis l'esquimautage : elle redonne la réponse elle-même, sans chrono, sans autre pénalité.
+- Une erreur ou le temps écoulé : le mono-kayak chavire. La réponse et sa règle s'affichent, puis l'esquimautage : elle redonne la réponse elle-même, sans chrono, sans autre pénalité.
 - Trois chavirages permis. Au quatrième, l'étape recommence au bivouac, c'est-à-dire au début de cette étape, jamais plus loin.
 - Quitter ne fait rien gagner et rien perdre : même question, même nombre de chavirages, chrono neuf.
 - Une réponse dans la première moitié du temps donne un élan. Neuf élans dans une étape donnent une pagaie d'or, même si l'étape est perdue.

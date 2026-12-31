@@ -55,6 +55,7 @@ body:has(.page-who) { background: #14274a; }
 .node.locked .lab, .node.locked .sub { opacity: .72; } .journal .node { pointer-events: none; }
 
 /* La rivière */
+.slim { display: none; }
 .scene { position: relative; height: 230px; border-radius: 22px; overflow: hidden; background: #8fb4c4; } .scene.tall, .scene.stop { height: 270px; }
 .scene-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .boat { position: absolute; bottom: 0; width: 250px; transition: left .8s ease; } .boat .kayaker { width: 100%; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 78%; }
@@ -102,6 +103,7 @@ body:has(.page-who) { background: #14274a; }
 @media (max-width: 760px) {
   body { font-size: 18px; } #app { padding: 0 10px 20px; } .home, .journal, .shop { grid-template-columns: minmax(0, 1fr); } .panel { position: static; } .mirror { position: static; } .showcase svg { max-height: 190px; }
   .topbar { min-height: 56px; gap: 8px; } .topbar h1 { font-size: 19px; } .purse { font-size: 16px; padding: 7px 9px; } .cards { grid-template-columns: 1fr; gap: 14px; } .player img { aspect-ratio: 2 / 1; } .player .nm { font-size: 28px; } .player .pt { font-size: 17px; } .who { gap: 16px; }
+  .pre .wide { display: none; } .pre .slim { display: inline; }
   .page-game .topbar h1 { font-size: 17px; white-space: nowrap; } .purse.pot { font-size: 14px; }
   .story { font-size: 19px; padding: 14px 2px; gap: 13px; } .scene { height: 136px; } .scene.tall { height: 200px; } .scene.stop { height: 170px; } .boat { width: 158px; } .danger { width: 118px; } .host { width: 108px; right: 2%; } .scene.stop .boat { width: 138px; } .pieces { width: 58px; left: 8px; top: 8px; }
   .page-game .card { padding: 10px 10px 14px; gap: 9px; margin-top: 8px; } .calc { font-size: 39px; } .key { height: 56px; } .kr { gap: 4px; } .kk { font-size: 21px; border-radius: 9px; height: 48px; } .kb { gap: 5px; } .kk.wide, .kk.space { font-size: 15px; } .sentence { font-size: 21px; } .opts { gap: 9px; } .opt { font-size: 20px; padding: 8px; min-height: 58px; } .opts.bank .opt { font-size: 17px; } .opts.bank.long { grid-template-columns: 1fr; } .opts.bank.long .opt { min-height: 50px; } .bq { font-size: 20px; } .right { font-size: 25px; } .why { font-size: 17px; } .typed { font-size: 24px; min-height: 48px; padding: 3px 14px; } .goods { grid-template-columns: 1fr 1fr; gap: 10px; } .good h2 { font-size: 16px; } .pic { height: 92px; } .pic svg { height: 76px; }

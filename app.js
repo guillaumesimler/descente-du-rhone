@@ -84,7 +84,7 @@ function renderStageIntro(id) {
   const P = me(), t = T_STAGE[id], s = stepById(id), run = P.runs[id], max = maxFalls(P, id);
   if (!stepOpen(P, id)) return go('#carte');
   paint(`${topbar(s.name)}<div class="scene tall">${sceneSVG(id)}<div class="danger" style="left:3%">${DANGER[id]}</div><div class="boat" style="left:50%">${kayaker(P, G.current)}</div></div>
-  <section class="story"><p>${say(t.start)}</p>${run ? `<p class="note">Ton kayak t'attend à la porte ${run.i + 1} / ${N_Q}, avec ${gal(run.pot)} à bord et ${plural(run.falls, 'chavirage')}.</p>` : `<p class="note">12 portes à passer. Tu peux chavirer ${max} fois.${id === '6' && astrolabe(P) ? " Une fois de plus que d'habitude, grâce à l'astrolabe !" : ''}</p>`}
+  <section class="story"><p>${say(t.start)}</p>${run ? `<p class="note">Ton mono-kayak t'attend à la porte ${run.i + 1} / ${N_Q}, avec ${gal(run.pot)} à bord et ${plural(run.falls, 'chavirage')}.</p>` : `<p class="note">12 portes à passer. Tu peux chavirer ${max} fois.${id === '6' && astrolabe(P) ? " Une fois de plus que d'habitude, grâce à l'astrolabe !" : ''}</p>`}
   ${btn(run ? "Reprendre l'étape" : "C'est parti !", `playStage('${id}')`, 'big')}</section>`, 'page-stage');
 }
 
@@ -102,11 +102,11 @@ function startClock(limit, onEnd) {
   U.clock = setInterval(tick, 100); tick();
 }
 const clockHTML = '<div class="clock"><div class="bar"><div id="clock"></div></div><span id="clockn"></span></div>';
-const dangerLeft = (falls, max) => -4 + 38 * Math.min(1, falls / (max + 1));   // quatre crans, le dernier touche le kayak
+const dangerLeft = (falls, max) => -4 + 38 * Math.min(1, falls / (max + 1));   // quatre crans, le dernier touche le mono-kayak
 function playStage(id) {
   const P = me(), run = startStage(P, id); save(); stopClock();
   U = { mode: 'stage', id, run, input: '' };
-  paint(`<header class="topbar"><button class="icon" onclick="go('#carte')" aria-label="Pause, retour à la carte">✕</button><h1 id="gate"></h1><span class="purse pot" title="Dans le kayak">${GALET}<span>Dans le kayak : <b id="pot"></b></span></span></header>
+  paint(`<header class="topbar"><button class="icon" onclick="go('#carte')" aria-label="Pause, retour à la carte">✕</button><h1 id="gate"></h1><span class="purse pot" title="Dans le mono-kayak">${GALET}<span class="pre"><span class="wide">Dans le mono-kayak</span><span class="slim">Mono-kayak</span> : <b id="pot"></b></span></span></header>
   <div class="scene" id="scene">${sceneSVG(id)}<div class="danger" id="danger">${DANGER[id]}</div><div class="boat" id="boat" style="left:52%">${kayaker(P, G.current)}</div><div class="lives" id="lives"></div></div>
   <div class="card" id="card"></div>`, 'page-game');
   hud(); if (run.phase === 'roll') plouf(false, true); else ask();
@@ -164,7 +164,7 @@ function answered(input) {
 function plouf(late, resumed) {
   const run = U.run, q = U.q = stageQ(run), v = U.view = view(q), lost = run.over === 'lost'; U.locked = true;
   hud(); react('tipped');
-  setCard(`<h2>${resumed ? 'Le kayak est encore à l\'envers !' : late ? 'Plouf ! Le temps est écoulé.' : pick(T_PLOUF)}</h2><p class="dgr">${lost ? '' : T_STAGE[U.id].hit}</p><p class="right">${v.right}</p>${v.explain ? `<div class="why">${v.explain}</div>` : ''}${v.audio ? `<div class="listen">${btn('Écouter', 'replay(false)', 'small alt')}</div>` : ''}${lost ? btn('Rentrer au bivouac', 'stageEnd()', 'big') : `<p class="hint">L'esquimautage : la réponse se cache, et tu la redonnes, sans chrono.</p>${btn('Je me redresse !', 'roll()', 'big')}`}`, 'bad');
+  setCard(`<h2>${resumed ? 'Le mono-kayak est encore à l\'envers !' : late ? 'Plouf ! Le temps est écoulé.' : pick(T_PLOUF)}</h2><p class="dgr">${lost ? '' : T_STAGE[U.id].hit}</p><p class="right">${v.right}</p>${v.explain ? `<div class="why">${v.explain}</div>` : ''}${v.audio ? `<div class="listen">${btn('Écouter', 'replay(false)', 'small alt')}</div>` : ''}${lost ? btn('Rentrer au bivouac', 'stageEnd()', 'big') : `<p class="hint">L'esquimautage : la réponse se cache, et tu la redonnes, sans chrono.</p>${btn('Je me redresse !', 'roll()', 'big')}`}`, 'bad');
   if (v.word && !FAST) later(() => replay(false), 500);
 }
 function roll() {
@@ -189,7 +189,7 @@ function stageEnd() {
   if (e.won) sfx.win();
   paint(`${topbar(stepById(id).name)}<div class="scene tall ${e.won ? 'won' : 'camp'}">${sceneSVG(id)}<div class="danger" style="left:${e.won ? -16 : 4}%;opacity:${e.won ? .55 : 1}">${DANGER[id]}</div><div class="boat" style="left:50%">${kayaker(P, G.current)}</div>${e.won ? tada(14) : ''}</div>
   <section class="story"><h2>${e.won ? `Étape gagnée, ${who().name} !` : 'Retour au bivouac'}</h2><p>${e.won ? say(t.won) : `« ${T_LOST} »`}</p>
-  <div class="count">${GALET}<span>${e.won ? `${e.pot} dans le kayak${e.bonus ? ` + ${e.bonus} de prime` : ''} = <b>${gal(e.banked)}</b>` : `La moitié des galets est sauvée : <b>${gal(e.banked)}</b>`}</span></div>
+  <div class="count">${GALET}<span>${e.won ? `${e.pot} dans le mono-kayak${e.bonus ? ` + ${e.bonus} de prime` : ''} = <b>${gal(e.banked)}</b>` : `La moitié des galets est sauvée : <b>${gal(e.banked)}</b>`}</span></div>
   ${e.won && !e.bonus ? '<p class="hint">La prime de cette étape a déjà été gagnée aujourd\'hui.</p>' : ''}
   ${e.paddle ? `<p class="gold">${run.elan} élans : une pagaie d'or pour ton journal !</p>` : ''}
   ${e.won ? `${n && e.first ? btn(n.type === 'end' ? 'Accoster à Bollène' : `Continuer vers ${n.type === 'stop' ? n.name : 'la suite'}`, `go('${stepHash(n.id)}')`, 'big') : btn('Retour à la carte', "go('#carte')", 'big')}` : btn('On repart du bivouac !', `renderStageIntro('${id}')`, 'big')}
@@ -281,7 +281,7 @@ function forkPick(w) { if (w !== T_STOP[U.id].ok) { sfx.ko(); return forkShow(T_
 function stopEnd() {
   const P = me(), id = U.id, t = T_STOP[id], first = !P.done[id]; if (!finishStop(P, U.st)) return stopShow(); save(); sfx.win();
   const n = nextStep(P), go1 = n ? stepHash(n.id) : '#carte';
-  paint(`${topbar(stepById(id).name)}${id === 'V' ? stopStage() : `<div class="scene tall">${sceneSVG(id === 'G' ? 3 : 5)}<div class="boat" style="left:36%">${kayaker(P, G.current)}</div></div>`}<section class="story"><p>${t.okText || 'Le vent est tombé. Le kayak repart, plein sud.'}</p>
+  paint(`${topbar(stepById(id).name)}${id === 'V' ? stopStage() : `<div class="scene tall">${sceneSVG(id === 'G' ? 3 : 5)}<div class="boat" style="left:36%">${kayaker(P, G.current)}</div></div>`}<section class="story"><p>${t.okText || 'Le vent est tombé. Le mono-kayak repart, plein sud.'}</p>
   ${id !== 'V' && first ? `<h2>On dort au bivouac ? La suite demain !</h2><div class="row">${btn('Bonne nuit !', "go('#carte')")}${btn('Continuer', `go('${go1}')`)}</div>` : btn(first ? 'Continuer' : 'Retour à la carte', `go('${first ? go1 : '#carte'}')`, 'big')}
   <div class="row">${btn('Le Ponton aux Trésors', "go('#ponton')", 'alt')}</div></section>`, 'page-stage');
 }
@@ -391,7 +391,7 @@ function route() {
 /* L'écran s'éteint ou elle change d'application : pause, puis la même question avec un chrono neuf */
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden || !U || !U.clock || FAST) return;
-  stopClock(); U.locked = true; setCard(`<h2 class="calm">Pause</h2><p>Le kayak t'attend, amarré à la rive.</p>${btn('Reprendre', U.mode === 'stage' ? 'ask()' : 'stopAsk()', 'big')}`);
+  stopClock(); U.locked = true; setCard(`<h2 class="calm">Pause</h2><p>Le mono-kayak t'attend, amarré à la rive.</p>${btn('Reprendre', U.mode === 'stage' ? 'ask()' : 'stopAsk()', 'big')}`);
 });
 document.addEventListener('keydown', e => {
   if (!U || U.locked || !U.view || e.ctrlKey || e.metaKey || e.altKey || el('over')) return;

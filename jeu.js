@@ -265,7 +265,7 @@ function view(q) {
     return q.form === 'verbtype' ? Object.assign(base, { ui: 'type', pre: '', say: x ? '' : pr + ans }) : Object.assign(base, { ui: 'choice', label: s => s });
   }
   const w = wordById(q.key.slice(2)), tp = typeParts(w);
-  return { ui: 'type', word: true, audio: w.id, say: w.say, show: '', ask: w.prompt ? 'Écoute la phrase, puis écris le <b>premier mot</b>.' : 'Écoute, puis écris le mot.', pre: tp.pre, answer: tp.rest, right: w.w, explain: w.tip || '', hint: HINT[w.cat] || '' };
+  return { ui: 'type', word: true, audio: w.id, say: w.say, show: '', ask: w.prompt ? 'Écoute la phrase, puis écris le <b>premier mot</b>.' : 'Écoute, puis écris le mot.', pre: tp.pre, answer: tp.rest, right: w.w, explain: w.tip || '', hint: w.clue || HINT[w.cat] || '' };
 }
 /* Réponse tapée : le mot, ou avec ce qui est affiché devant, ou tout ce qui a été entendu ; majuscules et ponctuation ne comptent pas */
 const norm = s => s.replace(/[‐‑‒–\u2014]/g, '-').replace(/[?!.,;:«»"…]/g, ' ').replace(/[’`´]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase().replace(/oe/g, 'œ');
@@ -306,7 +306,7 @@ function answerStage(P, run, ok, t, now = new Date()) {
 }
 /* L'esquimautage réussi : on repart à la question suivante, sans galet et sans pénalité */
 function rolled(P, run) { if (run.phase !== 'roll' || run.over) return; P.rolls++; advance(P, run); }
-/* La fin d'une étape : les galets du kayak vont dans la bourse, et seulement ici */
+/* La fin d'une étape : les galets du mono-kayak vont dans la bourse, et seulement ici */
 function finishStage(P, run, now = new Date()) {
   if (!run.over || P.runs[run.id] !== run) return null;
   const won = run.over === 'won', day = isoDay(now), id = run.id;
@@ -364,7 +364,7 @@ const SHOP = [
   { id: 'gilet', price: 90, elena: 'Gilet de princesse', sarah: 'Gilet de velours noir' },
   { id: 'lanterne', price: 120, elena: 'Lanterne aux lucioles', sarah: 'Lanterne du manoir' },
   { id: 'compagnon', price: 160, elena: 'Un petit castor au nœud rose', sarah: 'Une loutre noire aux yeux malins' },
-  { id: 'peinture', price: 220, elena: 'Kayak aurore boréale', sarah: 'Kayak minuit' },
+  { id: 'peinture', price: 220, elena: 'Mono-kayak aurore boréale', sarah: 'Mono-kayak minuit' },
   { id: 'cape', price: 280, elena: 'Cape de fée', sarah: 'Cape de brume' },
   { id: 'sillage', price: 350, elena: "Sillage d'étoiles", sarah: 'Sillage de clair de lune' },
   { id: 'pagaie2', price: 400, elena: 'Pagaie de cristal', sarah: "Pagaie d'obsidienne", feat: 'Gagne une étape sans chavirer.' },
@@ -386,7 +386,7 @@ function buy(P, id, now = new Date()) {
   P.galets -= goodie(id).price; P.owned.push(id); P.buys.push({ d: now.toISOString(), id }); wear(P, id, true);
   return true;
 }
-/* Une pièce par place : les deux pagaies partagent la leur, le grand kayak remplace la peinture et la proue */
+/* Une pièce par place : les deux pagaies partagent la leur, le grand mono-kayak remplace la peinture et la proue */
 const CLASH = { pagaie: ['pagaie2'], pagaie2: ['pagaie'], kayak: ['peinture', 'proue'], peinture: ['kayak'], proue: ['kayak'] };
 function wear(P, id, on) {
   if (!P.owned.includes(id)) return;

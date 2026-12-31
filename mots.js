@@ -1,6 +1,6 @@
 /* ============================================================
    Contenu copié de Pirouette (guillaumesimler/pirouette, 9572ac8) : mots, portes, verbes.
-   Les questions des trois étapes et les 12 mots nouveaux sont dans contenu.json.
+   Les questions des trois étapes et les 13 mots nouveaux sont dans contenu.json.
    Le bloc MOTS est lu par tools/make_audio.py : garder du JSON valide.
    ============================================================ */
 

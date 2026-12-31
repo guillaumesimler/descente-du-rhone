@@ -1,6 +1,6 @@
 # La Descente du Rhône
 
-Jeu de révision pour Elena (CM1) et Sarah (CM2) : l'Arve puis le Rhône en kayak, de Sallanches à Bollène.
+Jeu de révision pour Elena (CM1) et Sarah (CM2) : l'Arve puis le Rhône en mono-kayak, de Sallanches à Bollène.
 En ligne : https://guillaumesimler.github.io/descente-du-rhone/
 
 Site statique, sans build, sans compte, sans serveur. La partie reste sur l'appareil.
@@ -13,7 +13,7 @@ Site statique, sans build, sans compte, sans serveur. La partie reste sur l'appa
 | `jeu.js` | les règles, sans affichage |
 | `app.js` | les écrans |
 | `textes.js`, `dessins.js` | l'histoire, les dessins SVG |
-| `contenu.json` | les questions des trois arrêts et les 12 mots nouveaux : la seule copie |
+| `contenu.json` | les questions des trois arrêts et les 13 mots nouveaux : la seule copie |
 | `mots.js`, `audio/` | mots, portes et verbes repris de Pirouette, et les enregistrements |
 | `tests.html` | la vérification |
 | `review.html` | toutes les questions à relire |
@@ -37,7 +37,7 @@ Dans `contenu.json` : `q` la question, `a` la bonne réponse, `o` les trois faus
 
 ## Ajouter un mot
 
-L'ajouter dans `contenu.json` (`words`), puis :
+L'ajouter dans `contenu.json` (`words`). Si un autre mot se prononce presque pareil, ajouter `clue`, un indice affiché à l'écran (voir « archer » et « archet »). Puis :
 
 ```
 pip install edge-tts

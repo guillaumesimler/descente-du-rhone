@@ -1,6 +1,6 @@
 /* ============================================================
    Tous les dessins, en SVG. Aucun état ici : des fonctions qui renvoient du texte.
-   kayaker(P, id) : l'animal dans son kayak avec ce qu'elle porte (P.worn).
+   kayaker(P, id) : l'animal dans son mono-kayak avec ce qu'elle porte (P.worn).
    ============================================================ */
 let svgN = 0;
 const star = (x, y, r, c = '#ffe28a') => { let d = ''; for (let i = 0; i < 10; i++) { const a = Math.PI * (i / 5 - 0.5), k = i % 2 ? r * 0.45 : r; d += `${i ? 'L' : 'M'}${(x + k * Math.cos(a)).toFixed(1)} ${(y + k * Math.sin(a)).toFixed(1)}`; } return `<path d="${d}Z" fill="${c}"/>`; };
@@ -81,12 +81,12 @@ function loupBody(suit, grey) {
     gem: grey ? '' : `<path d="M82 60 Q115 66 148 60" stroke="#e2c98a" stroke-width="2.4" fill="none"/><path d="M115 50 C107 59 109 68 115 69 C121 68 123 59 115 50Z" fill="#3d9bff" stroke="#e6f2ff" stroke-width="2"/>`, paw: F, pawL: L };
 }
 
-/* L'animal dans son kayak. o.only = une liste de pièces à montrer à la place de P.worn (boutique) */
+/* L'animal dans son mono-kayak. o.only = une liste de pièces à montrer à la place de P.worn (boutique) */
 function kayaker(P, id, o = {}) {
   const w = o.only ? Object.fromEntries(o.only.map(x => [x, true])) : (P && P.worn) || {}, L = n => w[n] ? `<g class="lay l-${n}">${LAYERS[n][id]()}</g>` : '';
   const clip = 'hull' + (++svgN), A = (id === 'elena' ? lanexBody : loupBody)(L('gilet'), o.grey), big = !!w.kayak;
   const hull = big ? LAYERS.kayak[id].front() : `<path d="${HULL}" fill="${id === 'elena' ? '#c95fd0' : '#3f5bb5'}" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>${w.peinture ? `<g class="lay l-peinture">${LAYERS.peinture[id](clip)}</g>` : `<path d="M26 156 Q80 170 134 170 Q204 168 246 150" stroke="${id === 'elena' ? '#ffd6fb' : '#a9c1ff'}" stroke-width="6" fill="none" stroke-linecap="round"/>`}`;
-  return `<svg class="kayaker" viewBox="-38 -24 350 224" role="img" aria-label="${PLAYERS[id].pet} dans son kayak"><defs><clipPath id="${clip}"><path d="${HULL}"/></clipPath></defs>
+  return `<svg class="kayaker" viewBox="-38 -24 350 224" role="img" aria-label="${PLAYERS[id].pet} dans son mono-kayak"><defs><clipPath id="${clip}"><path d="${HULL}"/></clipPath></defs>
     ${L('sillage')}${big ? `<g class="lay l-kayak">${LAYERS.kayak[id].back()}</g>` : ''}${L('drapeau')}${A.tails}${L('cape')}${A.ears}${A.body}${A.suit}${A.head}${A.gem}${L('casque')}
     ${L('lanterne')}${L('compagnon')}${big ? '' : L('proue')}${hull}
     ${w.pagaie2 ? L('pagaie2') : w.pagaie ? L('pagaie') : paddle('#ffb347', '#fff')}
@@ -102,7 +102,7 @@ function goodieIcon(gid, id, dark) {
 }
 const astrolabeSVG = n => `<svg class="astro" viewBox="0 0 120 120" role="img" aria-label="Astrolabe, ${Math.min(n, 6)} pièces sur 6"><circle cx="60" cy="64" r="50" fill="#5a4310" opacity=".35"/>${many([0, 1, 2, 3, 4, 5], i => { const a = (i * 60 - 90) * Math.PI / 180, b = a + Math.PI / 3; const p = (r, t) => `${(60 + r * Math.cos(t)).toFixed(1)} ${(64 + r * Math.sin(t)).toFixed(1)}`; return `<path d="M${p(16, a)} L${p(50, a)} A50 50 0 0 1 ${p(50, b)} L${p(16, b)} A16 16 0 0 0 ${p(16, a)}Z" fill="${i < n ? '#f0c24b' : 'none'}" stroke="${i < n ? '#8a6410' : '#c9b98f'}" stroke-width="2.5" ${i < n ? '' : 'stroke-dasharray="4 4"'}/>`; })}${n >= 6 ? `<circle cx="60" cy="64" r="34" fill="none" stroke="#8a6410" stroke-width="2.5"/><path d="M30 46 L90 82" stroke="#7a3f10" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="9" r="7" fill="none" stroke="#f0c24b" stroke-width="4"/>${star(60, 64, 12, '#fff6d0')}` : ''}</svg>`;
 
-/* ---------- Les dangers, derrière le kayak ---------- */
+/* ---------- Les dangers, derrière le mono-kayak ---------- */
 const DANGER = {
   1: `<svg viewBox="0 0 170 150"><path d="M0 150 V70 Q20 14 80 14 Q134 16 146 62 Q124 44 106 60 Q130 66 132 96 Q150 118 170 150Z" fill="#8fb4c4"/><path d="M12 150 Q18 60 80 44 M40 150 Q44 90 92 82 M74 150 Q78 116 114 112" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".8"/><path d="M80 14 Q134 16 146 62 Q124 40 98 48Z" fill="#fff"/><circle cx="66" cy="72" r="7"/><circle cx="96" cy="70" r="7"/><path d="M70 96 Q84 84 98 94" stroke="#1d2c38" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`,
   2: `<svg viewBox="0 0 170 150"><path d="M8 150 L24 74 L58 52 L84 92 L92 150Z" fill="#59606e"/><path d="M80 150 L96 90 L124 74 L150 108 L160 150Z" fill="#474e5c"/><path d="M24 74 L58 52 L50 88Z M96 90 L124 74 L116 104Z" fill="#8790a1"/><g fill="#fff"><circle cx="20" cy="136" r="16"/><circle cx="48" cy="126" r="18"/><circle cx="80" cy="134" r="20"/><circle cx="112" cy="128" r="18"/><circle cx="146" cy="136" r="17"/><circle cx="70" cy="44" r="7"/><circle cx="92" cy="62" r="6"/></g><circle cx="42" cy="92" r="5"/><circle cx="64" cy="92" r="5"/><path d="M42 108 Q53 100 64 108" stroke="#1c212b" stroke-width="4" fill="none"/></svg>`,

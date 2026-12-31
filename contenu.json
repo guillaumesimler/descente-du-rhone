@@ -161,9 +161,26 @@
    "alt": [
     "é",
     "ez",
-    "et"
+    "ée"
    ],
-   "tip": "arc, archer : finit par « er »."
+   "tip": "arc, archer : le tireur à l'arc finit par « er ».",
+   "clue": "celui qui tire des flèches avec un arc"
+  },
+  {
+   "id": "archet",
+   "t": "rhone",
+   "s": 2,
+   "w": "un archet",
+   "cat": "nom",
+   "say": "un archet",
+   "gap": "un arch[et]",
+   "alt": [
+    "é",
+    "ai",
+    "ait"
+   ],
+   "tip": "L'archet du violon et du violoncelle finit par « et ».",
+   "clue": "pour jouer du violon ou du violoncelle"
   },
   {
    "id": "afrique",
@@ -738,8 +755,8 @@
     "En 1387, l'évêque Adhémar Fabri a mis par écrit les libertés des Genevois. Et nous y tenons !"
    ],
    "paysans": [
-    "Aux grandes foires de Genève, on venait de très loin pour vendre et acheter. Et vous, vous ne m'apportez que de l'eau dans vos kayaks !",
-    "Un paysan qui passe la porte avec son blé, d'accord. Deux Savoyards en kayak, la nuit... hum !"
+    "Aux grandes foires de Genève, on venait de très loin pour vendre et acheter. Et vous, vous ne m'apportez que de l'eau dans vos mono-kayaks !",
+    "Un paysan qui passe la porte avec son blé, d'accord. Deux Savoyards en mono-kayak, la nuit... hum !"
    ],
    "clerge": [
     "Ici, au Moyen Âge, c'est l'évêque qui commandait la ville. Même le comte de Genève a dû l'accepter, en 1124 !",
