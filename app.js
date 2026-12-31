@@ -46,6 +46,8 @@ new MutationObserver(l => l.forEach(m => m.addedNodes.forEach(nbsp))).observe($a
 function paint(html, cls = '') { $app.className = cls; $app.innerHTML = html; document.body.dataset.who = G.current || ''; window.scrollTo(0, 0); }
 const purse = () => `<span class="purse" title="Galets dorés">${GALET}<b>${me().galets}</b></span>`;
 const topbar = (title, back = '#carte', right = purse()) => `<header class="topbar"><button class="icon" onclick="go('${back}')" aria-label="Retour à la carte">←</button><h1>${title}</h1>${right}</header>`;
+const READ_MS = 4000;   // le temps de lire la leçon avant que son bouton réponde
+const readBtn = action => { later(() => document.querySelectorAll('.btn.wait').forEach(b => { b.disabled = false; b.classList.remove('wait'); }), READ_MS); return btn("J'ai compris", action, 'big wait').replace('<button', '<button disabled'); };
 const btn = (label, action, cls = '') => `<button class="btn ${cls}" onclick="${action}">${label}</button>`;
 const tada = n => many(Array.from({ length: n }, (_, i) => i), i => `<i class="bit" style="left:${(i * 37) % 100}%;animation-delay:${(i % 9) * 0.13}s">${G.current === 'sarah' ? '<svg viewBox="-14 -12 28 24"><path d="M-12 -4 Q-5 -9 -2 -3 L0 -6 L2 -3 Q5 -9 12 -4 Q7 -2 6 3 Q3 1 0 6 Q-3 1 -6 3 Q-7 -2 -12 -4Z" fill="#dfe8ff"/></svg>' : '<svg viewBox="-12 -12 24 24">' + star(0, 0, 11) + '</svg>'}</i>`);
 function overlay(html, cls = '') { closeOverlay(); const d = document.createElement('div'); d.id = 'over'; d.className = 'overlay ' + cls; d.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; $app.appendChild(d); const b = d.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
@@ -207,11 +209,11 @@ function renderStop(id) {
 }
 function stopStage(extra = '') {
   const { id, st } = U, far = id === 'V' ? 30 : 8 + 5.4 * st.right;   // chaque bonne réponse rapproche de la porte
-  return `<div class="scene stop" id="scene">${sceneSVG(id)}<div class="host ${st.queue && st.queue.length ? 'away' : ''}">${HOST[id]}</div><div class="boat" id="boat" style="left:${far}%">${kayaker(me(), G.current)}</div>${id === 'V' ? `<div class="pieces">${astrolabeSVG(st.right)}</div>` : ''}${extra}</div>`;
+  return `<div class="scene stop" id="scene">${sceneSVG(id)}<div class="host ${!st.pass && st.queue && st.queue.length ? 'away' : ''}">${HOST[id]}</div><div class="boat" id="boat" style="left:${far}%">${kayaker(me(), G.current)}</div>${id === 'V' ? `<div class="pieces">${astrolabeSVG(st.right)}</div>` : ''}${extra}</div>`;
 }
 function stopScene() {
   const id = U.id, t = T_STOP[id];
-  paint(`${topbar(stepById(id).name)}${stopStage()}<section class="story"><p class="when">${t.time}</p><p>${t.scene}</p><p class="note">8 questions, 20 secondes chacune. ${id === 'V' ? 'Ici, personne ne te renvoie.' : 'Il en faut 6 pour passer.'}</p>${btn('Je réponds !', "U.st.phase='ask';save();stopPlay()", 'big')}</section>`, 'page-stage');
+  paint(`${topbar(stepById(id).name)}${stopStage()}<section class="story"><p class="when">${t.time}</p><p>${t.scene}</p><p class="note">8 questions, 20 secondes chacune. ${id === 'V' ? 'Ici, personne ne te renvoie.' : 'Il en faut 6 pour passer.'} Une question ratée revient à la fin, sans chrono.</p>${btn('Je réponds !', "U.st.phase='ask';save();stopPlay()", 'big')}</section>`, 'page-stage');
 }
 function stopPlay() {
   paint(`${topbar(`<span id="gate"></span>`)}${stopStage()}<div class="card" id="card"></div>`, 'page-game');
@@ -243,7 +245,7 @@ function marks(input, a) { document.querySelectorAll('.opt').forEach((b, i) => {
 function lessonCard() {
   const st = U.st, q = bankQ(st.qs[st.i].id), B = BANK[stepById(U.id).bank]; U.locked = true;
   el('gate').textContent = `Question ${st.i + 1} / ${STOP_N}`;
-  setCard(`<p class="bq small">${esc(q.q)}</p><p class="right">${esc(q.a)}</p><div class="why">${esc(q.e)}</div><p class="lieu"><b>${T_STOP[U.id].host} :</b> « ${esc(B.lieu[q.lesson][st.lieu || 0])} »</p>${btn("J'ai compris", 'lessonDone()', 'big')}`, 'bad lesson');
+  setCard(`<p class="bq small">${esc(q.q)}</p><p class="right">${esc(q.a)}</p><div class="why">${esc(q.e)}</div><p class="lieu"><b>${T_STOP[U.id].host} :</b> « ${esc(B.lieu[q.lesson][st.lieu || 0])} »</p>${readBtn('lessonDone()')}`, 'bad lesson');
 }
 function lessonDone() { if (U.st.phase !== 'card') return; stopNext(me(), U.st); save(); if (U.st.phase === 'ask') stopAsk(); else stopShow(); }
 /* Après les 8 questions : le verdict, le détour s'il le faut, l'histoire, la bifurcation */
@@ -251,13 +253,14 @@ function stopShow() {
   const { id, st } = U, t = T_STOP[id], P = me(), page = (html, extra) => paint(`${topbar(stepById(id).name)}${stopStage(extra)}<section class="story">${html}</section>`, 'page-stage');
   const next = (p, label) => btn(label, `U.st.phase='${p}';save();stopShow()`, 'big');
   if (st.phase === 'verdict') {
-    const good = st.right >= PASS, money = `<div class="count">${GALET}<span>${plural(st.right, 'bonne')} réponse${st.right > 1 ? 's' : ''}${st.bonus ? `, et une prime de ${st.bonus} galets` : ''}</span></div>`;
+    const good = st.right >= PASS, redo = st.queue.length, again = redo ? `<p>Avant de repartir : encore ${plural(redo, 'question')} à reprendre, sans chrono.</p>` : '', money = `<div class="count">${GALET}<span>${plural(st.right, 'bonne')} réponse${st.right > 1 ? 's' : ''}${st.bonus ? `, et une prime de ${st.bonus} galets` : ''}</span></div>`;
     if (good) sfx.win();
-    if (id === 'V') return page(`<h2>${good ? 'Merci pour le thé !' : 'Merci pour la visite !'}</h2><p>${good ? t.good : t.bad}</p>${money}<p class="note">${astrolabe(P) ? "Avec l'astrolabe, tu peux chavirer une fois de plus dans la dernière étape." : "Tu peux revenir à Valence quand tu veux pour compléter l'astrolabe."}</p>${btn('Dire au revoir', 'stopEnd()', 'big')}`);
-    return st.pass ? page(`<h2>${id === 'G' ? "La porte s'ouvre !" : 'Paquet vérifié !'}</h2><p>${t.good}</p>${money}${next(id === 'G' ? 'story' : 'fork', 'Avancer')}`, tada(12))
+    if (id === 'V') return page(`<h2>${good ? 'Merci pour le thé !' : 'Merci pour la visite !'}</h2><p>${good ? t.good : t.bad}</p>${money}<p class="note">${astrolabe(P) ? "Avec l'astrolabe, tu peux chavirer une fois de plus dans la dernière étape." : "Tu peux revenir à Valence quand tu veux pour compléter l'astrolabe."}</p>${again}${redo ? next('detour', 'Reprendre les questions') : btn('Dire au revoir', 'stopEnd()', 'big')}`);
+    return st.pass ? page(`<h2>${id === 'G' ? "La porte s'ouvre !" : 'Paquet vérifié !'}</h2><p>${t.good}</p>${money}${again}${redo ? next('detour', 'Reprendre les questions') : next(id === 'G' ? 'story' : 'fork', 'Avancer')}`, tada(12))
       : page(`<h2>${t.bad}</h2><p>${t.badMore}</p>${money}${next('detour', 'Reprendre les questions')}`, id === 'G' ? '<div class="soup"></div>' : '');
   }
-  if (st.phase === 'detour') { if (!st.queue.length) { st.phase = 'back'; save(); return stopShow(); } paint(`${topbar(id === 'G' ? "Devant le Château de l'Île" : 'Sur la Saône')}${stopStage()}<div class="card" id="card"></div>`, 'page-game'); return detourAsk(); }
+  if (st.phase === 'detour') { if (!st.queue.length) { st.phase = 'back'; save(); return stopShow(); } paint(`${topbar(st.pass ? stepById(id).name : id === 'G' ? "Devant le Château de l'Île" : 'Sur la Saône')}${stopStage()}<div class="card" id="card"></div>`, 'page-game'); return detourAsk(); }
+  if (st.phase === 'back' && st.pass) return page(`<h2>Tout est juste, maintenant !</h2>${id === 'V' ? btn('Dire au revoir', 'stopEnd()', 'big') : next(id === 'G' ? 'story' : 'fork', 'Avancer')}`);
   if (st.phase === 'back') return page(`<h2>Le passage est ouvert !</h2><p>${t.back}</p>${next(id === 'G' ? 'story' : 'fork', 'Avancer')}`);
   if (st.phase === 'story') return page(`<h2>Le garde raconte</h2><p>${t.story}</p>${next('fork', 'Filer sans bruit')}`);
   if (st.phase === 'fork') return forkShow();
@@ -271,7 +274,7 @@ function detourAnswered(input) {
   if (U.locked) return; U.locked = true;
   const ok = input === U.q.a; answerDetour(U.st, ok); save(); marks(input, U.q.a); (ok ? sfx.ok : sfx.ko)();
   if (ok) return later(detourAsk, 900);
-  el('card').insertAdjacentHTML('beforeend', `<div class="why">${esc(U.q.e)}</div>${btn("J'ai compris", 'detourAsk()', 'big')}`);
+  el('card').insertAdjacentHTML('beforeend', `<div class="why">${esc(U.q.e)}</div>${readBtn('detourAsk()')}`);
 }
 function forkShow(msg) {
   const { id } = U, t = T_STOP[id];

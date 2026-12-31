@@ -71,9 +71,9 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
   });
   await T('Étape perdue : la même recommence, les précédentes restent faites', ok => { const P = fresh('elena'); play(P, '1', 0); const { out } = play(P, '2', 9); ok(!out.won && P.done[1] && !P.done[2] && nextStep(P).id === '2' && !P.runs[2], 'état après la défaite'); const r = startStage(P, '2', D(1)); ok(r.i === 0 && r.falls === 0, 'nouveau départ'); });
   await T('Arrêts : 6 passe, 5 va au détour, le détour ne reprend que les ratées, Valence laisse passer', ok => {
-    for (const id of ['G', 'L']) for (let k = 0; k <= 8; k++) { const P = fresh('elena'), s = playStop(P, id, k); ok(s.pass === (k >= 6), id + ' ' + k); ok(s.queue.length === (k >= 6 ? 0 : 8 - k), id + ' détour ' + k);
-      if (k < 6) { ok(JSON.stringify(s.queue) === JSON.stringify(s.missed), 'questions du détour'); ok(!finishStop(P, s, D(1)), 'sortie du détour trop tôt'); const pay = P.galets; let g = 0; answerDetour(s, false); while (s.queue.length && g++ < 50) answerDetour(s, true); ok(g === 8 - k, 'détour en ' + g); ok(P.galets === pay, 'le détour paie'); } ok(finishStop(P, s, D(1)) && P.done[id], id + ' pas ouvert'); }
-    for (let k = 0; k <= 8; k++) { const P = fresh('sarah'), s = playStop(P, 'V', k); ok(s.pass && finishStop(P, s, D(1)) && P.done.V, 'Valence ' + k); ok(astrolabe(P) === (k >= 6), 'astrolabe ' + k); }
+    for (const id of ['G', 'L']) for (let k = 0; k <= 8; k++) { const P = fresh('elena'), s = playStop(P, id, k); ok(s.pass === (k >= 6), id + ' ' + k); ok(s.queue.length === 8 - k, id + ' reprise ' + k);
+      if (k < 8) { ok(JSON.stringify(s.queue) === JSON.stringify(s.missed), 'questions du détour'); ok(!finishStop(P, s, D(1)), 'sortie du détour trop tôt'); const pay = P.galets; let g = 0; answerDetour(s, false); while (s.queue.length && g++ < 50) answerDetour(s, true); ok(g === 8 - k, 'détour en ' + g); ok(P.galets === pay, 'le détour paie'); } ok(finishStop(P, s, D(1)) && P.done[id], id + ' pas ouvert'); }
+    for (let k = 0; k <= 8; k++) { const P = fresh('sarah'), s = playStop(P, 'V', k); ok(s.pass && s.queue.length === 8 - k && finishStop(P, s, D(1)) === (k === 8), 'Valence reprise ' + k); const pay = P.galets, pc = P.pieces; while (s.queue.length) answerDetour(s, true); ok(P.galets === pay && P.pieces === pc && finishStop(P, s, D(1)) || k === 8, 'Valence sortie ' + k); ok(P.done.V, 'Valence ' + k); ok(astrolabe(P) === (k >= 6), 'astrolabe ' + k); }
     const P = fresh('elena'), seen = new Set(); for (let r = 0; r < 3; r++) { const s = startStop(P, 'G', D(1)); s.qs.forEach(q => { const x = bankQ(q.id); if (x.lesson !== 'jeanne' && x.lesson !== 'guerre' || r < 3) ok(!seen.has(q.id), 'déjà vue ' + q.id); seen.add(q.id); ok(q.o.length === 4 && q.o.includes(x.a), 'choix ' + q.id); }); s.phase = 'ask'; for (let i = 0; i < 8; i++) answerStop(P, s, true); finishStop(P, s, D(1)); }
   });
   await T('Profils : jouer avec une fille ne change rien pour l\'autre', ok => { const g = loadGame(new FakeDisk()), a = openProfile(g, 'elena', D(1), new FakeDisk()), b = openProfile(g, 'sarah', D(1), new FakeDisk()); const s = JSON.stringify(b); play(a, '1', 1); play(a, '2', 9); playStop(a, 'G', 7); a.galets = 500; buy(a, 'casque'); ok(JSON.stringify(b) === s, 'Sarah a changé'); });
@@ -104,7 +104,7 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
   const app = document.getElementById('app'), seen = new Set(), dash = new Set(), texts = [];
   const look = () => { const t = app.textContent, page = app.className; seen.add(page); if (/\u2014/.test(t + app.innerHTML)) dash.add(page); if (/undefined|NaN|\[object|\{pet\}|\{name\}/.test(t)) texts.push(page + ' : ' + (t.match(/.{0,30}(undefined|NaN|\[object|\{pet\}|\{name\}).{0,20}/) || [''])[0]); };
   const step = async (max, f) => { for (let i = 0; i < max; i++) { if (f()) return true; await wait(1); } return false; };
-  const click = async t => { const f = () => [...app.querySelectorAll('button')].find(b => b.textContent.replace(/\u00a0/g, ' ').trim().startsWith(t)); if (!await step(900, f)) throw new Error(`bouton « ${t} » absent de ${app.className} : ${app.textContent.slice(0, 90)}`); look(); f().click(); await wait(1); look(); };
+  const click = async t => { const f = () => [...app.querySelectorAll('button')].find(b => !b.disabled && b.textContent.replace(/\u00a0/g, ' ').trim().startsWith(t)); if (!await step(900, f)) throw new Error(`bouton « ${t} » absent de ${app.className} : ${app.textContent.slice(0, 90)}`); look(); f().click(); await wait(1); look(); };
   const nav = async h => { go(h); await wait(4); look(); };
   const type = s => { for (const c of s) { const b = [...app.querySelectorAll('.kk')].find(x => x.textContent === c || (c === ' ' && x.classList.contains('space'))); b.click(); } app.querySelector('.kk.ok').click(); };
   const give = right => { const x = U.view, a = x.answer; if (x.ui === 'pad') { [...(right ? a : '1' + a)].slice(0, 3).forEach(c => [...app.querySelectorAll('.key')].find(b => b.textContent === c).click()); app.querySelector('.key.ok').click(); } else if (x.ui === 'type') type(right ? a.toLowerCase() : 'zzz'); else { const i = U.opts.findIndex(o => (o === a) === right); app.querySelectorAll('.opt')[i].click(); } };
@@ -120,9 +120,10 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
   }
   async function uiStop(right) {
     await click('Je réponds'); let r = right;
-    for (let i = 0; i < 8; i++) { if (!await step(900, () => !U.locked && U.st.phase === 'ask' && U.st.i === i)) throw new Error('question ' + i + ' bloquée'); look(); const good = r-- > 0; app.querySelectorAll('.opt')[U.opts.findIndex(o => (o === U.q.a) === good)].click(); if (!good) await click("J'ai compris"); look(); }
+    for (let i = 0; i < 8; i++) { if (!await step(900, () => !U.locked && U.st.phase === 'ask' && U.st.i === i)) throw new Error('question ' + i + ' bloquée'); look(); const good = r-- > 0; app.querySelectorAll('.opt')[U.opts.findIndex(o => (o === U.q.a) === good)].click(); if (!good) { if (!await step(900, () => app.querySelector('.lesson'))) throw new Error('pas de leçon'); await click("J'ai compris"); } look(); }
     if (!await step(900, () => app.className === 'page-stage')) throw new Error('pas de verdict'); look();
   }
+  await T('Leçon : le bouton attend', ok => { const d = document.createElement('div'); d.innerHTML = readBtn('0'); ok(d.firstChild.disabled && READ_MS === 4000, 'bouton actif tout de suite'); });
   async function detour() { let once = true; for (let i = 0; i < 30 && U.st.queue.length; i++) { await step(900, () => !U.locked); const good = !once; once = false; const k = U.st.queue.length; app.querySelectorAll('.opt')[U.opts.findIndex(o => (o === U.q.a) === good)].click(); look(); if (!good) await click("J'ai compris"); else await step(900, () => U.st.queue.length < k && (!U.locked || app.className === 'page-stage')); } await step(900, () => app.className === 'page-stage'); look(); }
   const pv = JSON.stringify({ name: 'x', carrots: 12, miss: { 'w:poing': 2, 'f:7×8': 1, 'v:dire:4': 1 } }); TEST_DISK.m['pirouette.v1'] = pv;
   await T('Partie complète pour chaque fille, à travers l\'écran', async ok => {
@@ -138,8 +139,10 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
           ok(me().done[s.id], `${id} : étape ${s.id} pas gagnée`);
         } else {
           const good = s.id !== failed && !(id === 'sarah' && s.id === 'V'); await uiStop(good ? 7 : 5);
+          ok(U.st.queue.length === (good ? 1 : 3) && !me().done[s.id], 'reprise attendue ' + s.id); ok(![...app.querySelectorAll('button')].some(b => /Avancer|Dire au revoir/.test(b.textContent)), 'on peut sauter la reprise ' + s.id);
+          await click('Reprendre les questions'); await nav('#carte'); G = loadGame(); await nav(stepHash(s.id)); ok(U.st.phase === 'detour' && U.st.queue.length === (good ? 1 : 3), 'reprise perdue en pause'); await detour();
           if (s.id === 'V') { await click('Dire au revoir'); ok(me().done.V, 'Valence'); continue; }
-          if (!good) { ok(!me().done[s.id], 'passée trop tôt'); await click('Reprendre les questions'); await detour(); } await click('Avancer');
+          await click('Avancer');
           if (s.id === 'G') { ok(/Mère Royaume/.test(app.textContent), 'histoire du garde'); await click('Filer sans bruit'); } ok(!me().done[s.id], 'fourche sautée'); await click('À droite'); ok(app.querySelector('.oops'), 'mauvais côté'); await click(s.id === 'G' ? 'À gauche' : 'Tout droit'); ok(me().done[s.id] && /On dort au bivouac/.test(app.textContent), 'bivouac');
         }
       }

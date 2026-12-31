@@ -350,10 +350,10 @@ function stopNext(P, st, now = new Date()) {
   if (good) P.bonus[st.id] = day;
   P.galets += st.bonus; P.earned += st.bonus;
   if (st.id === 'V') P.pieces = Math.max(P.pieces, st.right);
-  st.queue = st.pass ? [] : st.missed.slice();
+  st.queue = st.missed.slice();   // réussi ou non, une question ratée revient avant de repartir
   P.stopLog = P.stopLog.concat({ d: now.toISOString(), id: st.id, right: st.right, n: STOP_N, missed: st.missed.slice() }).slice(-100);
 }
-/* Le détour : seulement les questions ratées, sans chrono et sans galet, chacune jusqu'à ce qu'elle soit juste */
+/* La reprise : seulement les questions ratées, sans chrono et sans galet, chacune jusqu'à ce qu'elle soit juste */
 function answerDetour(st, ok) { const q = st.queue.shift(); if (!ok) st.queue.push(q); return !st.queue.length; }
 function finishStop(P, st, now = new Date()) { if (st.queue && st.queue.length) return false; markDone(P, st.id, now); delete P.stops[st.id]; return true; }
 

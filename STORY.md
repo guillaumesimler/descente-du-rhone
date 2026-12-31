@@ -41,7 +41,8 @@ Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-P�
 ## Les arrêts
 
 - 8 questions, 20 secondes chacune, tirées par leçon (`draw` dans `contenu.json`).
-- **Genève et Lyon** : 6 sur 8 pour passer. En dessous, un détour reprend seulement les questions ratées, sans chrono, puis la route s'ouvre. Elle ne repasse pas l'épreuve. Ensuite, la fourche : se tromper de bras ne coûte rien.
+- **Une question ratée revient toujours** avant de repartir, aux trois arrêts, même avec 6 bonnes réponses ou plus : sans chrono, sans galet, jusqu'à ce qu'elle soit juste. Le résultat de l'épreuve ne change pas. Sur la leçon, « J'ai compris » répond après 4 secondes.
+- **Genève et Lyon** : 6 sur 8 pour passer. En dessous, la reprise se fait pendant un détour, puis la route s'ouvre. Elle ne repasse pas l'épreuve. Ensuite, la fourche : se tromper de bras ne coûte rien.
 - **Valence** laisse passer tout le monde. Avec 6 pièces d'astrolabe ou plus, un chavirage de plus est permis à l'étape 6. Le meilleur score compte et l'arrêt peut se rejouer.
 
 ## Les galets et le Ponton aux Trésors
