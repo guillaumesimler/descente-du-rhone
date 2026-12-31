@@ -1,0 +1,1502 @@
+{
+ "words": [
+  {
+   "id": "electrique",
+   "t": "rhone",
+   "s": 2,
+   "w": "électrique",
+   "cat": "adj",
+   "say": "électrique",
+   "gap": "éle[c]trique",
+   "alt": [
+    "",
+    "k",
+    "cc"
+   ],
+   "tip": "On entend [k] devant t : électrique, comme électricité."
+  },
+  {
+   "id": "infrastructure",
+   "t": "rhone",
+   "s": 3,
+   "w": "une infrastructure",
+   "cat": "nom",
+   "say": "une infrastructure",
+   "gap": "une infra[str]ucture",
+   "alt": [
+    "st",
+    "sr",
+    "sctr"
+   ],
+   "tip": "infra + structure : on entend bien s, t, r."
+  },
+  {
+   "id": "technologie",
+   "t": "rhone",
+   "s": 3,
+   "w": "une technologie",
+   "cat": "nom",
+   "say": "une technologie",
+   "gap": "une te[ch]nologie",
+   "alt": [
+    "k",
+    "c",
+    "cch"
+   ],
+   "tip": "ch se prononce ici [k] : technologie, comme technique."
+  },
+  {
+   "id": "reseau",
+   "t": "rhone",
+   "s": 2,
+   "w": "un réseau",
+   "cat": "nom",
+   "say": "un réseau",
+   "gap": "un rés[eau]",
+   "alt": [
+    "o",
+    "au",
+    "ô"
+   ],
+   "tip": "Un réseau finit par « eau », comme un bateau."
+  },
+  {
+   "id": "cable",
+   "t": "rhone",
+   "s": 2,
+   "w": "un câble",
+   "cat": "nom",
+   "say": "un câble",
+   "gap": "un c[â]ble",
+   "alt": [
+    "a",
+    "as",
+    "aa"
+   ],
+   "tip": "Un câble porte un accent circonflexe."
+  },
+  {
+   "id": "dechet",
+   "t": "rhone",
+   "s": 2,
+   "w": "un déchet",
+   "cat": "nom",
+   "say": "un déchet",
+   "gap": "un déch[et]",
+   "alt": [
+    "é",
+    "ai",
+    "ait"
+   ],
+   "tip": "Un déchet finit par « et », comme un ticket."
+  },
+  {
+   "id": "cathedrale",
+   "t": "rhone",
+   "s": 2,
+   "w": "une cathédrale",
+   "cat": "nom",
+   "say": "une cathédrale",
+   "gap": "une ca[thé]drale",
+   "alt": [
+    "té",
+    "tè",
+    "the"
+   ],
+   "tip": "th au milieu : cathédrale."
+  },
+  {
+   "id": "chevalier",
+   "t": "rhone",
+   "s": 1,
+   "w": "un chevalier",
+   "cat": "nom",
+   "say": "un chevalier",
+   "gap": "un cheval[ier]",
+   "alt": [
+    "ié",
+    "iez",
+    "iè"
+   ],
+   "tip": "cheval + ier : chevalier."
+  },
+  {
+   "id": "siecle",
+   "t": "rhone",
+   "s": 2,
+   "w": "un siècle",
+   "cat": "nom",
+   "say": "un siècle",
+   "gap": "un si[è]cle",
+   "alt": [
+    "é",
+    "ê",
+    "e"
+   ],
+   "tip": "Un accent grave : siècle."
+  },
+  {
+   "id": "paysan",
+   "t": "rhone",
+   "s": 2,
+   "w": "un paysan",
+   "cat": "nom",
+   "say": "un paysan",
+   "gap": "un pay[san]",
+   "alt": [
+    "zan",
+    "sant",
+    "ssan"
+   ],
+   "tip": "pays + an : paysan."
+  },
+  {
+   "id": "archer",
+   "t": "rhone",
+   "s": 2,
+   "w": "un archer",
+   "cat": "nom",
+   "say": "un archer",
+   "gap": "un arch[er]",
+   "alt": [
+    "é",
+    "ez",
+    "et"
+   ],
+   "tip": "arc, archer : finit par « er »."
+  },
+  {
+   "id": "afrique",
+   "t": "rhone",
+   "s": 1,
+   "w": "l'Afrique",
+   "cat": "nom",
+   "say": "l'Afrique",
+   "gap": "l'A[f]rique",
+   "alt": [
+    "ff",
+    "ph",
+    "fph"
+   ],
+   "tip": "Un seul f : l'Afrique."
+  }
+ ],
+ "geneve": {
+  "draw": {
+   "frise": 1,
+   "paysans": 1,
+   "clerge": 1,
+   "art": 1,
+   "guerre": 2,
+   "jeanne": 2
+  },
+  "questions": [
+   {
+    "id": "ge-frise-1",
+    "lesson": "frise",
+    "q": "Quel événement marque le début du Moyen Âge, en 476 ?",
+    "a": "La chute de l'Empire romain",
+    "o": [
+     "L'invention de l'écriture",
+     "La découverte de l'Amérique",
+     "La Révolution française"
+    ],
+    "e": "En 476, l'Empire romain d'Occident tombe : c'est la fin de l'Antiquité."
+   },
+   {
+    "id": "ge-frise-2",
+    "lesson": "frise",
+    "q": "Quel événement marque la fin du Moyen Âge, en 1492 ?",
+    "a": "Christophe Colomb arrive en Amérique",
+    "o": [
+     "La chute de l'Empire romain",
+     "La prise de la Bastille",
+     "La bataille de Crécy"
+    ],
+    "e": "En 1492, Christophe Colomb arrive en Amérique : les Temps modernes commencent."
+   },
+   {
+    "id": "ge-frise-3",
+    "lesson": "frise",
+    "q": "Quelle période vient juste avant le Moyen Âge ?",
+    "a": "L'Antiquité",
+    "o": [
+     "La Préhistoire",
+     "Les Temps modernes",
+     "L'Époque contemporaine"
+    ],
+    "e": "Dans l'ordre : Préhistoire, Antiquité, Moyen Âge, Temps modernes, Époque contemporaine."
+   },
+   {
+    "id": "ge-frise-4",
+    "lesson": "frise",
+    "q": "Environ combien de temps le Moyen Âge a-t-il duré ?",
+    "a": "Mille ans",
+    "o": [
+     "Cent ans",
+     "Trois cents ans",
+     "Trois mille ans"
+    ],
+    "e": "De 476 à 1492, cela fait 1016 ans : environ mille ans."
+   },
+   {
+    "id": "ge-frise-5",
+    "lesson": "frise",
+    "q": "Lequel de ces personnages a vécu au Moyen Âge ?",
+    "a": "Charlemagne",
+    "o": [
+     "Jules César",
+     "Louis XIV",
+     "Napoléon Ier"
+    ],
+    "e": "Charlemagne et Jeanne d'Arc sont du Moyen Âge. Jules César est de l'Antiquité."
+   },
+   {
+    "id": "ge-frise-6",
+    "lesson": "frise",
+    "q": "Quelle construction date du Moyen Âge ?",
+    "a": "Un château fort",
+    "o": [
+     "Le château de Versailles",
+     "Des arènes romaines",
+     "La tour Eiffel"
+    ],
+    "e": "Les châteaux forts et les cathédrales sont des constructions du Moyen Âge."
+   },
+   {
+    "id": "ge-frise-7",
+    "lesson": "frise",
+    "q": "Range du plus ancien au plus récent :",
+    "a": "Chute de Rome, Jeanne d'Arc, Christophe Colomb",
+    "o": [
+     "Jeanne d'Arc, chute de Rome, Christophe Colomb",
+     "Christophe Colomb, chute de Rome, Jeanne d'Arc",
+     "Chute de Rome, Christophe Colomb, Jeanne d'Arc"
+    ],
+    "e": "476, puis 1429, puis 1492."
+   },
+   {
+    "id": "ge-paysans-1",
+    "lesson": "paysans",
+    "q": "Au Moyen Âge, qui dominait la plupart des paysans ?",
+    "a": "Les seigneurs",
+    "o": [
+     "Les marchands",
+     "Les archers",
+     "Les écuyers"
+    ],
+    "e": "La majorité des paysans vivait sur les terres d'un seigneur."
+   },
+   {
+    "id": "ge-paysans-2",
+    "lesson": "paysans",
+    "q": "Qu'est-ce que la moisson ?",
+    "a": "La récolte du blé",
+    "o": [
+     "La récolte du raisin",
+     "La tonte des moutons",
+     "La coupe du bois"
+    ],
+    "e": "Pendant la moisson, on coupe le blé, en été."
+   },
+   {
+    "id": "ge-paysans-3",
+    "lesson": "paysans",
+    "q": "Qu'est-ce que la fenaison ?",
+    "a": "La coupe de l'herbe pour faire du foin",
+    "o": [
+     "La cueillette des glands",
+     "La taille de la vigne",
+     "La récolte du blé"
+    ],
+    "e": "On coupe l'herbe des prés pour préparer du foin."
+   },
+   {
+    "id": "ge-paysans-4",
+    "lesson": "paysans",
+    "q": "À quoi sert le battage du blé ?",
+    "a": "À séparer le grain de l'épi",
+    "o": [
+     "À semer le grain",
+     "À transformer le grain en farine",
+     "À nourrir la terre"
+    ],
+    "e": "On bat le blé pour faire sortir le grain de l'épi."
+   },
+   {
+    "id": "ge-paysans-5",
+    "lesson": "paysans",
+    "q": "Pendant la glandée, que mangeaient les porcs ?",
+    "a": "Des glands",
+    "o": [
+     "Du foin",
+     "Du raisin",
+     "Du poisson"
+    ],
+    "e": "On menait les porcs dans la forêt pour manger les glands tombés."
+   },
+   {
+    "id": "ge-paysans-6",
+    "lesson": "paysans",
+    "q": "Qu'est-ce qui rythmait l'année des paysans ?",
+    "a": "Les récoltes et les fêtes religieuses",
+    "o": [
+     "Les tournois et les guerres",
+     "Les voyages et les foires",
+     "Les sacres et les couronnements"
+    ],
+    "e": "Les travaux des champs et les fêtes chrétiennes suivaient le même calendrier."
+   },
+   {
+    "id": "ge-paysans-7",
+    "lesson": "paysans",
+    "q": "Pourquoi mettait-on du fumier sur les jardins ?",
+    "a": "Pour rendre la terre plus fertile",
+    "o": [
+     "Pour chasser les loups",
+     "Pour payer le seigneur",
+     "Pour garder les murs au sec"
+    ],
+    "e": "C'est la fumure : le fumier nourrit la terre."
+   },
+   {
+    "id": "ge-clerge-1",
+    "lesson": "clerge",
+    "q": "À quel ordre appartiennent les gens d'Église ?",
+    "a": "Au clergé",
+    "o": [
+     "À la noblesse",
+     "Au tiers état",
+     "À la chevalerie"
+    ],
+    "e": "Les prêtres, les moines et les évêques forment le clergé."
+   },
+   {
+    "id": "ge-clerge-2",
+    "lesson": "clerge",
+    "q": "Qu'est-ce que la dîme ?",
+    "a": "Une part des récoltes donnée à l'Église",
+    "o": [
+     "Une taxe pour traverser un pont",
+     "Une arme de chevalier",
+     "Une fête de fin d'été"
+    ],
+    "e": "La dîme est un impôt : environ un dixième des récoltes."
+   },
+   {
+    "id": "ge-clerge-3",
+    "lesson": "clerge",
+    "q": "Pourquoi l'Église était-elle si riche ?",
+    "a": "Elle avait des terres et recevait la dîme",
+    "o": [
+     "Elle vendait des armures",
+     "Elle gagnait les tournois",
+     "Elle commandait les archers"
+    ],
+    "e": "L'Église possédait beaucoup de terres et recevait la dîme et des dons."
+   },
+   {
+    "id": "ge-clerge-4",
+    "lesson": "clerge",
+    "q": "Qu'est-ce qu'un pèlerinage ?",
+    "a": "Un voyage vers un lieu saint",
+    "o": [
+     "Un combat entre chevaliers",
+     "Un repas de fête",
+     "Un travail pour le seigneur"
+    ],
+    "e": "On allait par exemple à Jérusalem, à Rome ou à Saint-Jacques-de-Compostelle."
+   },
+   {
+    "id": "ge-clerge-5",
+    "lesson": "clerge",
+    "q": "Dans quel pays se trouve Saint-Jacques-de-Compostelle ?",
+    "a": "En Espagne",
+    "o": [
+     "En Italie",
+     "En Angleterre",
+     "En Allemagne"
+    ],
+    "e": "Saint-Jacques-de-Compostelle est au nord-ouest de l'Espagne."
+   },
+   {
+    "id": "ge-clerge-6",
+    "lesson": "clerge",
+    "q": "Qui étaient les hérétiques, selon l'Église ?",
+    "a": "Ceux qui refusaient son enseignement",
+    "o": [
+     "Ceux qui cultivaient la terre",
+     "Ceux qui recopiaient des livres",
+     "Ceux qui soignaient les malades"
+    ],
+    "e": "L'Église appelait hérétiques ceux qui n'acceptaient pas son enseignement."
+   },
+   {
+    "id": "ge-clerge-7",
+    "lesson": "clerge",
+    "q": "De qui l'Église s'occupait-elle au Moyen Âge ?",
+    "a": "Des malades et des pauvres",
+    "o": [
+     "Des chevaux du roi",
+     "Des armes des chevaliers",
+     "Des bateaux des marchands"
+    ],
+    "e": "L'Église soignait les malades et donnait l'aumône aux pauvres."
+   },
+   {
+    "id": "ge-art-1",
+    "lesson": "art",
+    "q": "Quel art est le plus ancien ?",
+    "a": "L'art roman",
+    "o": [
+     "L'art gothique",
+     "Ils sont nés la même année",
+     "Aucun des deux ne date du Moyen Âge"
+    ],
+    "e": "L'art roman vient d'abord, puis l'art gothique à partir du XIIe siècle."
+   },
+   {
+    "id": "ge-art-2",
+    "lesson": "art",
+    "q": "Une église aux murs très épais, avec peu d'ouvertures, est plutôt...",
+    "a": "romane",
+    "o": [
+     "gothique",
+     "moderne",
+     "antique"
+    ],
+    "e": "Murs épais et petites fenêtres : c'est l'art roman."
+   },
+   {
+    "id": "ge-art-3",
+    "lesson": "art",
+    "q": "Que trouve-t-on dans une cathédrale gothique ?",
+    "a": "De grands vitraux",
+    "o": [
+     "Des voûtes en berceau",
+     "Des douves pleines d'eau",
+     "De toutes petites fenêtres"
+    ],
+    "e": "Les grandes ouvertures laissent entrer la lumière par les vitraux."
+   },
+   {
+    "id": "ge-art-4",
+    "lesson": "art",
+    "q": "Quelle forme ont les arcs gothiques ?",
+    "a": "Des arcs brisés, en pointe",
+    "o": [
+     "Des arcs carrés",
+     "Des arcs tout ronds",
+     "Des arcs plats"
+    ],
+    "e": "L'arc brisé finit en pointe : il est typique de l'art gothique."
+   },
+   {
+    "id": "ge-art-5",
+    "lesson": "art",
+    "q": "Comment s'appelle la voûte arrondie des églises romanes ?",
+    "a": "La voûte en berceau",
+    "o": [
+     "La voûte en flèche",
+     "La voûte en vitrail",
+     "La voûte en créneau"
+    ],
+    "e": "Elle a la forme d'un berceau retourné."
+   },
+   {
+    "id": "ge-art-6",
+    "lesson": "art",
+    "q": "Pourquoi une église gothique est-elle plus lumineuse ?",
+    "a": "Elle a de grandes ouvertures",
+    "o": [
+     "Elle a des murs plus épais",
+     "Elle est plus petite",
+     "Elle n'a pas de toit"
+    ],
+    "e": "Les murs sont plus fins et percés de grands vitraux."
+   },
+   {
+    "id": "ge-art-7",
+    "lesson": "art",
+    "q": "Comment s'appelle la pointe très haute sur le toit d'une cathédrale ?",
+    "a": "La flèche",
+    "o": [
+     "Le donjon",
+     "Le berceau",
+     "Le créneau"
+    ],
+    "e": "Beaucoup de cathédrales gothiques sont surmontées d'une flèche."
+   },
+   {
+    "id": "ge-guerre-1",
+    "lesson": "guerre",
+    "q": "Quels pays s'opposent pendant la guerre de Cent Ans ?",
+    "a": "La France et l'Angleterre",
+    "o": [
+     "La France et l'Espagne",
+     "La France et l'Italie",
+     "L'Angleterre et l'Espagne"
+    ],
+    "e": "La guerre de Cent Ans oppose les Français et les Anglais."
+   },
+   {
+    "id": "ge-guerre-2",
+    "lesson": "guerre",
+    "q": "En quelle année la guerre de Cent Ans commence-t-elle ?",
+    "a": "En 1337",
+    "o": [
+     "En 1237",
+     "En 1437",
+     "En 1492"
+    ],
+    "e": "Elle commence en 1337 et finit en 1453."
+   },
+   {
+    "id": "ge-guerre-3",
+    "lesson": "guerre",
+    "q": "Combien d'années la guerre de Cent Ans a-t-elle vraiment duré ?",
+    "a": "116 ans",
+    "o": [
+     "100 ans",
+     "99 ans",
+     "120 ans"
+    ],
+    "e": "1453 - 1337 = 116 ans, avec des périodes de trêve."
+   },
+   {
+    "id": "ge-guerre-4",
+    "lesson": "guerre",
+    "q": "Qui gagne la bataille de Crécy, en 1346 ?",
+    "a": "Les Anglais, grâce à leurs archers",
+    "o": [
+     "Les Français, grâce à Jeanne d'Arc",
+     "Les Français, grâce à leurs canons",
+     "Les Bourguignons, grâce à leurs bateaux"
+    ],
+    "e": "Les archers anglais tiraient vite et loin."
+   },
+   {
+    "id": "ge-guerre-5",
+    "lesson": "guerre",
+    "q": "Quelle bataille les Français perdent-ils en 1415 ?",
+    "a": "Azincourt",
+    "o": [
+     "Orléans",
+     "Crécy",
+     "Poitiers"
+    ],
+    "e": "Crécy, c'est 1346. Azincourt, c'est 1415."
+   },
+   {
+    "id": "ge-guerre-6",
+    "lesson": "guerre",
+    "q": "Quelle région du sud-ouest la France et l'Angleterre se disputent-elles ?",
+    "a": "La Guyenne",
+    "o": [
+     "L'Alsace",
+     "La Bretagne",
+     "La Savoie"
+    ],
+    "e": "La Guyenne était tenue par le roi d'Angleterre."
+   },
+   {
+    "id": "ge-guerre-7",
+    "lesson": "guerre",
+    "q": "Quelle maladie frappe la France pendant cette guerre ?",
+    "a": "La peste noire",
+    "o": [
+     "La grippe",
+     "La rage",
+     "La varicelle"
+    ],
+    "e": "La peste noire arrive en 1347-1348 et fait énormément de morts."
+   },
+   {
+    "id": "ge-guerre-8",
+    "lesson": "guerre",
+    "q": "Pourquoi le roi d'Angleterre veut-il la couronne de France ?",
+    "a": "Le roi de France est mort sans fils",
+    "o": [
+     "Il a perdu un tournoi",
+     "Il a acheté le royaume",
+     "Le pape la lui a vendue"
+    ],
+    "e": "En 1328, Charles IV meurt sans fils. Philippe VI devient roi, mais le roi d'Angleterre réclame aussi la couronne."
+   },
+   {
+    "id": "ge-guerre-9",
+    "lesson": "guerre",
+    "q": "Qui étaient les rois au début de la guerre ?",
+    "a": "Philippe VI et Édouard III",
+    "o": [
+     "Charles VII et Henri VI",
+     "Louis XIV et Richard Cœur de Lion",
+     "Charlemagne et Édouard Ier"
+    ],
+    "e": "Au début : Philippe VI et Édouard III. À la fin : Charles VII et Henri VI."
+   },
+   {
+    "id": "ge-jeanne-1",
+    "lesson": "jeanne",
+    "q": "Quelle ville Jeanne d'Arc délivre-t-elle en mai 1429 ?",
+    "a": "Orléans",
+    "o": [
+     "Reims",
+     "Paris",
+     "Rouen"
+    ],
+    "e": "Le siège d'Orléans est levé le 8 mai 1429."
+   },
+   {
+    "id": "ge-jeanne-2",
+    "lesson": "jeanne",
+    "q": "Dans quelle ville Charles VII est-il sacré roi ?",
+    "a": "À Reims",
+    "o": [
+     "À Orléans",
+     "À Rouen",
+     "À Paris"
+    ],
+    "e": "Charles VII est sacré à Reims le 17 juillet 1429."
+   },
+   {
+    "id": "ge-jeanne-3",
+    "lesson": "jeanne",
+    "q": "Qui sacre le roi Charles VII ?",
+    "a": "L'archevêque de Reims",
+    "o": [
+     "Le pape",
+     "Jeanne d'Arc",
+     "Le roi d'Angleterre"
+    ],
+    "e": "Ce n'est pas le pape : c'est l'archevêque de Reims, Regnault de Chartres."
+   },
+   {
+    "id": "ge-jeanne-4",
+    "lesson": "jeanne",
+    "q": "Qui assiégeait Orléans ?",
+    "a": "Les Anglais",
+    "o": [
+     "Les Savoyards",
+     "Les Vikings",
+     "Les Espagnols"
+    ],
+    "e": "Les Anglais entouraient la ville. Assiéger, c'est encercler."
+   },
+   {
+    "id": "ge-jeanne-5",
+    "lesson": "jeanne",
+    "q": "Qui a livré Jeanne d'Arc aux Anglais ?",
+    "a": "Les Bourguignons",
+    "o": [
+     "Les Bretons",
+     "Les Orléanais",
+     "Les Italiens"
+    ],
+    "e": "Les Bourguignons, alliés des Anglais, l'ont capturée puis livrée."
+   },
+   {
+    "id": "ge-jeanne-6",
+    "lesson": "jeanne",
+    "q": "Que se passe-t-il pour Jeanne en 1456 ?",
+    "a": "Son procès est annulé",
+    "o": [
+     "Elle délivre Orléans",
+     "Elle devient reine",
+     "Elle rencontre Charles VII"
+    ],
+    "e": "Vingt-cinq ans après sa mort, on reconnaît que son procès était injuste."
+   },
+   {
+    "id": "ge-jeanne-7",
+    "lesson": "jeanne",
+    "q": "Pourquoi le sacre de Charles VII est-il si important ?",
+    "a": "Il devient le vrai roi aux yeux de tous",
+    "o": [
+     "Il gagne un château",
+     "Il peut enfin se marier",
+     "Il devient chevalier"
+    ],
+    "e": "Le sacre montre à tous qu'il est le roi légitime."
+   },
+   {
+    "id": "ge-jeanne-8",
+    "lesson": "jeanne",
+    "q": "Range dans l'ordre :",
+    "a": "Orléans, sacre à Reims, procès de Jeanne",
+    "o": [
+     "Procès de Jeanne, Orléans, sacre à Reims",
+     "Sacre à Reims, Orléans, procès de Jeanne",
+     "Orléans, procès de Jeanne, sacre à Reims"
+    ],
+    "e": "Mai 1429, juillet 1429, puis 1431."
+   }
+  ],
+  "lieu": {
+   "frise": [
+    "Le Moyen Âge ? Il est fini depuis longtemps ! Nous sommes en 1602, et les Savoyards sont toujours sous nos murs.",
+    "En 1387, l'évêque Adhémar Fabri a mis par écrit les libertés des Genevois. Et nous y tenons !"
+   ],
+   "paysans": [
+    "Aux grandes foires de Genève, on venait de très loin pour vendre et acheter. Et vous, vous ne m'apportez que de l'eau dans vos kayaks !",
+    "Un paysan qui passe la porte avec son blé, d'accord. Deux Savoyards en kayak, la nuit... hum !"
+   ],
+   "clerge": [
+    "Ici, au Moyen Âge, c'est l'évêque qui commandait la ville. Même le comte de Genève a dû l'accepter, en 1124 !",
+    "Notre dernier évêque est parti en 1533. Depuis, la ville se gouverne sans lui."
+   ],
+   "art": [
+    "Regardez là-haut : notre cathédrale Saint-Pierre ! Quand elle sonne la nuit, c'est que quelqu'un grimpe aux murs.",
+    "De belles pierres, oui ! Mais ce soir, je surveille surtout celles des remparts."
+   ],
+   "guerre": [
+    "Azincourt, 1415. Un an plus tard, le comte de Savoie devenait duc. Depuis, il se croit tout permis !",
+    "Les comtes de Savoie convoitent Genève depuis longtemps : en 1287, ils ont pris le château de l'Île, là, sur le Rhône !"
+   ],
+   "jeanne": [
+    "Orléans avait les Anglais devant ses murs. Nous, nous avons les Savoyards. Avec des échelles !",
+    "Vous aviez Jeanne d'Arc et son étendard. Nous, nous avons la Mère Royaume et sa marmite !"
+   ]
+  }
+ },
+ "lyon": {
+  "draw": {
+   "reseau": 2,
+   "usages": 1,
+   "monde": 2,
+   "france": 2,
+   "environnement": 1
+  },
+  "questions": [
+   {
+    "id": "ly-reseau-1",
+    "lesson": "reseau",
+    "q": "Qu'est-ce que l'Internet ?",
+    "a": "Un immense réseau d'ordinateurs",
+    "o": [
+     "Un seul ordinateur géant",
+     "Un satellite",
+     "Un moteur de recherche"
+    ],
+    "e": "L'Internet relie des ordinateurs du monde entier."
+   },
+   {
+    "id": "ly-reseau-2",
+    "lesson": "reseau",
+    "q": "Dans un réseau, comment s'appellent les carrefours ?",
+    "a": "Des nœuds",
+    "o": [
+     "Des mailles",
+     "Des ancres",
+     "Des pages"
+    ],
+    "e": "Les axes du réseau se croisent à des carrefours appelés nœuds."
+   },
+   {
+    "id": "ly-reseau-3",
+    "lesson": "reseau",
+    "q": "Quel appareil choisit le chemin des données ?",
+    "a": "Un routeur",
+    "o": [
+     "Un clavier",
+     "Une imprimante",
+     "Un écran"
+    ],
+    "e": "Le routeur envoie chaque message dans la bonne direction."
+   },
+   {
+    "id": "ly-reseau-4",
+    "lesson": "reseau",
+    "q": "À quoi sert un navigateur ?",
+    "a": "À afficher des sites Internet",
+    "o": [
+     "À poser des câbles",
+     "À recharger une tablette",
+     "À fabriquer de l'électricité"
+    ],
+    "e": "Chrome, Safari et Firefox sont des navigateurs."
+   },
+   {
+    "id": "ly-reseau-5",
+    "lesson": "reseau",
+    "q": "Quel outil trouve des informations à partir de mots clés ?",
+    "a": "Un moteur de recherche",
+    "o": [
+     "Une barre d'adresse",
+     "Une antenne relais",
+     "Un disque dur"
+    ],
+    "e": "On tape des mots clés, et le moteur de recherche propose des sites."
+   },
+   {
+    "id": "ly-reseau-6",
+    "lesson": "reseau",
+    "q": "Où écrit-on l'adresse d'un site ?",
+    "a": "Dans la barre d'adresse",
+    "o": [
+     "Dans la corbeille",
+     "Dans le routeur",
+     "Dans le câble"
+    ],
+    "e": "La barre d'adresse se trouve en haut du navigateur."
+   },
+   {
+    "id": "ly-reseau-7",
+    "lesson": "reseau",
+    "q": "Avec quoi peut-on se connecter à l'Internet ?",
+    "a": "Une tablette",
+    "o": [
+     "Un vélo",
+     "Un vieux poste à cassettes",
+     "Une boussole"
+    ],
+    "e": "Ordinateur, tablette, téléphone, montre connectée : tous peuvent se connecter."
+   },
+   {
+    "id": "ly-usages-1",
+    "lesson": "usages",
+    "q": "À Paris, il est 11 h. À Hong Kong, il est 7 heures de plus. Quelle heure est-il là-bas ?",
+    "a": "18 h",
+    "o": [
+     "4 h",
+     "17 h",
+     "19 h"
+    ],
+    "e": "11 + 7 = 18. À Hong Kong, il est 18 h."
+   },
+   {
+    "id": "ly-usages-2",
+    "lesson": "usages",
+    "q": "À Hong Kong, il est 19 h. À Paris, il est 7 heures de moins. Quelle heure est-il à Paris ?",
+    "a": "12 h",
+    "o": [
+     "2 h",
+     "11 h",
+     "13 h"
+    ],
+    "e": "19 - 7 = 12. À Paris, c'est midi."
+   },
+   {
+    "id": "ly-usages-3",
+    "lesson": "usages",
+    "q": "À Hong Kong, il est 18 h 30. À Tokyo, il est 1 heure de plus. Quelle heure est-il à Tokyo ?",
+    "a": "19 h 30",
+    "o": [
+     "17 h 30",
+     "18 h 31",
+     "20 h 30"
+    ],
+    "e": "18 h 30 + 1 h = 19 h 30."
+   },
+   {
+    "id": "ly-usages-4",
+    "lesson": "usages",
+    "q": "À Hong Kong, il est 21 h 30. À New York, il est 13 heures de moins. Quelle heure est-il à New York ?",
+    "a": "8 h 30",
+    "o": [
+     "7 h 30",
+     "9 h 30",
+     "10 h 30"
+    ],
+    "e": "21 h 30 - 13 h = 8 h 30, le matin."
+   },
+   {
+    "id": "ly-usages-5",
+    "lesson": "usages",
+    "q": "Pourquoi n'est-il pas la même heure à Paris et à Tokyo ?",
+    "a": "La Terre tourne sur elle-même",
+    "o": [
+     "Tokyo est plus grande",
+     "L'Internet y est plus rapide",
+     "Les horloges y sont différentes"
+    ],
+    "e": "Le Soleil n'éclaire pas toute la Terre en même temps."
+   },
+   {
+    "id": "ly-usages-6",
+    "lesson": "usages",
+    "q": "Lequel de ces usages est un achat en ligne ?",
+    "a": "Commander des chaussures sur un site",
+    "o": [
+     "Écrire un courriel à un ami",
+     "Regarder une vidéo",
+     "Chercher la date d'une bataille"
+    ],
+    "e": "Commander et payer sur un site, c'est du commerce en ligne."
+   },
+   {
+    "id": "ly-usages-7",
+    "lesson": "usages",
+    "q": "Que permet un appel vidéo ?",
+    "a": "Se parler et se voir à distance",
+    "o": [
+     "Se connecter sans électricité",
+     "Changer l'heure du pays",
+     "Envoyer un colis"
+    ],
+    "e": "On peut voir et entendre quelqu'un à l'autre bout du monde."
+   },
+   {
+    "id": "ly-monde-1",
+    "lesson": "monde",
+    "q": "Comment presque toutes les données passent-elles d'un continent à l'autre ?",
+    "a": "Par des câbles sous-marins",
+    "o": [
+     "Par des satellites",
+     "Par des bateaux",
+     "Par des avions"
+    ],
+    "e": "Presque toutes les données passent par des câbles posés au fond des océans."
+   },
+   {
+    "id": "ly-monde-2",
+    "lesson": "monde",
+    "q": "Qu'est-ce qui abîme le plus souvent les câbles sous-marins ?",
+    "a": "Les ancres et les filets de pêche",
+    "o": [
+     "Les requins",
+     "Les tempêtes de neige",
+     "Les sous-marins"
+    ],
+    "e": "La plupart des pannes viennent des activités humaines."
+   },
+   {
+    "id": "ly-monde-3",
+    "lesson": "monde",
+    "q": "Que contiennent les câbles sous-marins modernes ?",
+    "a": "Des fibres optiques",
+    "o": [
+     "De l'eau salée",
+     "Des piles",
+     "Du papier"
+    ],
+    "e": "Les fibres optiques transportent beaucoup de données, très vite."
+   },
+   {
+    "id": "ly-monde-4",
+    "lesson": "monde",
+    "q": "Quel continent est le moins bien relié à l'Internet ?",
+    "a": "L'Afrique",
+    "o": [
+     "L'Europe",
+     "L'Amérique du Nord",
+     "L'Asie"
+    ],
+    "e": "L'accès y est souvent cher, et les réseaux restent surtout près des côtes."
+   },
+   {
+    "id": "ly-monde-5",
+    "lesson": "monde",
+    "q": "Pourquoi beaucoup de personnes n'ont-elles pas l'Internet en Afrique ?",
+    "a": "C'est cher et les réseaux manquent",
+    "o": [
+     "Il y fait trop chaud",
+     "Personne ne veut l'utiliser",
+     "Les câbles y sont interdits"
+    ],
+    "e": "Le prix et le manque d'infrastructures expliquent cet écart."
+   },
+   {
+    "id": "ly-monde-6",
+    "lesson": "monde",
+    "q": "Qu'est-ce que la censure ?",
+    "a": "Une limitation voulue de la liberté d'expression",
+    "o": [
+     "Une panne de réseau",
+     "Un impôt sur les téléphones",
+     "Un câble très long"
+    ],
+    "e": "Certains États empêchent leurs citoyens de lire ou de dire ce qu'ils veulent."
+   },
+   {
+    "id": "ly-monde-7",
+    "lesson": "monde",
+    "q": "Qu'est-ce que la liberté d'expression ?",
+    "a": "Le droit de partager ses idées",
+    "o": [
+     "Le droit d'aller très vite",
+     "Le droit de ne pas payer",
+     "Le droit de copier son voisin"
+    ],
+    "e": "C'est un droit reconnu dans le monde entier."
+   },
+   {
+    "id": "ly-france-1",
+    "lesson": "france",
+    "q": "Qu'est-ce qu'une zone blanche ?",
+    "a": "Un lieu avec peu ou pas de réseau",
+    "o": [
+     "Un lieu couvert de neige",
+     "Un lieu avec beaucoup d'antennes",
+     "Un lieu interdit aux voitures"
+    ],
+    "e": "Dans une zone blanche, le téléphone ne capte presque pas."
+   },
+   {
+    "id": "ly-france-2",
+    "lesson": "france",
+    "q": "Où l'Internet est-il le meilleur en France ?",
+    "a": "Dans les grandes villes",
+    "o": [
+     "Dans les hautes montagnes",
+     "Dans les forêts",
+     "Dans les petits villages isolés"
+    ],
+    "e": "Les zones les plus peuplées sont les mieux couvertes."
+   },
+   {
+    "id": "ly-france-3",
+    "lesson": "france",
+    "q": "Qu'est-ce que la fracture numérique ?",
+    "a": "L'inégalité d'accès aux technologies numériques",
+    "o": [
+     "Une blessure au poignet",
+     "Un écran cassé",
+     "Le prix d'un abonnement"
+    ],
+    "e": "Tout le monde n'a pas le même accès à l'Internet."
+   },
+   {
+    "id": "ly-france-4",
+    "lesson": "france",
+    "q": "Que veut dire le 4 dans « 4G » ?",
+    "a": "Quatrième génération",
+    "o": [
+     "Quatre gigantesques antennes",
+     "Quatre téléphones",
+     "Quatre heures de batterie"
+    ],
+    "e": "La 4G vient après la 2G et la 3G."
+   },
+   {
+    "id": "ly-france-5",
+    "lesson": "france",
+    "q": "À quoi sert une antenne relais ?",
+    "a": "À recevoir et envoyer les signaux des téléphones",
+    "o": [
+     "À mesurer la pluie",
+     "À éclairer la route",
+     "À guider les bateaux"
+    ],
+    "e": "Le téléphone se connecte à l'antenne la plus proche."
+   },
+   {
+    "id": "ly-france-6",
+    "lesson": "france",
+    "q": "Qu'est-ce que la densité de population ?",
+    "a": "Le nombre d'habitants au kilomètre carré",
+    "o": [
+     "Le nombre de téléphones par maison",
+     "La taille d'une ville",
+     "Le nombre d'antennes par région"
+    ],
+    "e": "Plus la densité est forte, plus les habitants sont serrés."
+   },
+   {
+    "id": "ly-france-7",
+    "lesson": "france",
+    "q": "Pourquoi les montagnes sont-elles souvent mal couvertes ?",
+    "a": "Elles sont peu peuplées et difficiles d'accès",
+    "o": [
+     "Il y fait trop froid",
+     "Les montagnards n'aiment pas le téléphone",
+     "L'air y est trop pur"
+    ],
+    "e": "Installer des antennes y est difficile et coûte cher."
+   },
+   {
+    "id": "ly-environnement-1",
+    "lesson": "environnement",
+    "q": "Qu'est-ce qu'un centre de données ?",
+    "a": "Un lieu rempli de serveurs",
+    "o": [
+     "Une école d'informatique",
+     "Une usine de papier",
+     "Un magasin de téléphones"
+    ],
+    "e": "Les serveurs y gardent et traitent les données de l'Internet."
+   },
+   {
+    "id": "ly-environnement-2",
+    "lesson": "environnement",
+    "q": "Pourquoi un centre de données consomme-t-il autant d'électricité ?",
+    "a": "Il faut l'alimenter et le refroidir sans arrêt",
+    "o": [
+     "Il faut l'éclairer la nuit",
+     "Il faut le déplacer",
+     "Il faut le repeindre"
+    ],
+    "e": "Les machines chauffent : il faut les refroidir jour et nuit."
+   },
+   {
+    "id": "ly-environnement-3",
+    "lesson": "environnement",
+    "q": "Quelle énergie fait fonctionner l'Internet ?",
+    "a": "L'électricité",
+    "o": [
+     "Le bois",
+     "Le vent seulement",
+     "L'essence"
+    ],
+    "e": "Les ordinateurs, les réseaux et les serveurs ont besoin d'électricité."
+   },
+   {
+    "id": "ly-environnement-4",
+    "lesson": "environnement",
+    "q": "Pourquoi parle-t-on de pollution « cachée » de l'Internet ?",
+    "a": "On ne la voit pas quand on l'utilise",
+    "o": [
+     "Elle est secrète et interdite",
+     "Elle n'existe que la nuit",
+     "Elle est au fond de la mer"
+    ],
+    "e": "On ne voit ni les câbles, ni les centres de données."
+   },
+   {
+    "id": "ly-environnement-5",
+    "lesson": "environnement",
+    "q": "Que faire d'un vieux téléphone ?",
+    "a": "Le rapporter pour qu'il soit recyclé",
+    "o": [
+     "Le jeter dans la rivière",
+     "Le mettre à la poubelle",
+     "L'enterrer dans le jardin"
+    ],
+    "e": "Il contient des produits polluants : on le rapporte dans un magasin ou une déchetterie."
+   },
+   {
+    "id": "ly-environnement-6",
+    "lesson": "environnement",
+    "q": "Qu'est-ce que l'empreinte écologique ?",
+    "a": "L'effet de nos activités sur la nature",
+    "o": [
+     "Une trace de pas dans la boue",
+     "Un dessin d'animal",
+     "Le poids d'un ordinateur"
+    ],
+    "e": "Plus on consomme, plus l'empreinte est grande."
+   },
+   {
+    "id": "ly-environnement-7",
+    "lesson": "environnement",
+    "q": "Pourquoi les déchets électroniques sont-ils dangereux ?",
+    "a": "Ils contiennent des produits polluants",
+    "o": [
+     "Ils sont trop colorés",
+     "Ils attirent les loups",
+     "Ils font du bruit"
+    ],
+    "e": "On y trouve par exemple du plomb."
+   }
+  ],
+  "lieu": {
+   "reseau": [
+    "Moi aussi, je suis un carrefour ! Les routes romaines partaient de Lyon en étoile, il y a deux mille ans.",
+    "À Lyon, les traboules sont des passages cachés entre les immeubles : des raccourcis, comme dans un bon réseau !"
+   ],
+   "usages": [
+    "Le cinématographe des frères Lumière est né ici, en 1895. Se voir sans être au même endroit : l'idée a fait du chemin !",
+    "À la Renaissance, des marchands de toute l'Europe se retrouvaient à Lyon. Sans courriel !"
+   ],
+   "monde": [
+    "Interpol, qui relie les polices du monde entier, a son siège à Lyon. En voilà, un réseau !",
+    "La soie de Lyon voyageait dans le monde entier. Aujourd'hui, ce sont les données."
+   ],
+   "france": [
+    "Vous venez des montagnes ? Pas étonnant que votre carte ne capte rien ! Ici, au bord du Rhône, ça passe.",
+    "Deux fleuves, des ponts, des gens partout : à Lyon, les habitants sont serrés, et les antennes aussi."
+   ],
+   "environnement": [
+    "Déjà en 1804, le métier à tisser du Lyonnais Jacquard obéissait à des cartes perforées. Un ancêtre de l'ordinateur, et sans climatisation !",
+    "Pas de vieux téléphone dans mon Rhône, s'il vous plaît ! Les castors me surveillent."
+   ]
+  }
+ },
+ "valence": {
+  "draw": {
+   "naissance": 3,
+   "expansion": 2,
+   "civilisation": 3
+  },
+  "questions": [
+   {
+    "id": "va-naissance-1",
+    "lesson": "naissance",
+    "q": "Dans quelle région du monde l'islam est-il né ?",
+    "a": "En Arabie",
+    "o": [
+     "En Espagne",
+     "En Grèce",
+     "En Inde"
+    ],
+    "e": "L'islam est né en Arabie, au VIIe siècle."
+   },
+   {
+    "id": "va-naissance-2",
+    "lesson": "naissance",
+    "q": "Qui est le prophète de l'islam ?",
+    "a": "Mahomet, aussi appelé Mohammed",
+    "o": [
+     "Charlemagne",
+     "Jules César",
+     "Charles Martel"
+    ],
+    "e": "Les musulmans croient que Mahomet est le prophète de Dieu, Allah en arabe."
+   },
+   {
+    "id": "va-naissance-3",
+    "lesson": "naissance",
+    "q": "Quelle ville Mahomet quitte-t-il en 622 ?",
+    "a": "La Mecque",
+    "o": [
+     "Bagdad",
+     "Cordoue",
+     "Le Caire"
+    ],
+    "e": "En 622, il quitte La Mecque pour Médine."
+   },
+   {
+    "id": "va-naissance-4",
+    "lesson": "naissance",
+    "q": "Dans quelle ville Mahomet se réfugie-t-il en 622 ?",
+    "a": "À Médine",
+    "o": [
+     "À Damas",
+     "À Jérusalem",
+     "À Poitiers"
+    ],
+    "e": "Ce départ de La Mecque vers Médine s'appelle l'Hégire."
+   },
+   {
+    "id": "va-naissance-5",
+    "lesson": "naissance",
+    "q": "Comment s'appelle le livre sacré des musulmans ?",
+    "a": "Le Coran",
+    "o": [
+     "La Bible",
+     "Le Rustican",
+     "La Torah"
+    ],
+    "e": "Les musulmans croient que le Coran contient les paroles de Dieu."
+   },
+   {
+    "id": "va-naissance-6",
+    "lesson": "naissance",
+    "q": "Que commence-t-on à compter à partir de 622 ?",
+    "a": "Les années du calendrier musulman",
+    "o": [
+     "Les années du Moyen Âge",
+     "Les siècles de l'Antiquité",
+     "Les rois de France"
+    ],
+    "e": "L'Hégire, en 622, marque le début du calendrier musulman."
+   },
+   {
+    "id": "va-naissance-7",
+    "lesson": "naissance",
+    "q": "Que veut dire « monothéiste » ?",
+    "a": "Qui croit en un seul dieu",
+    "o": [
+     "Qui croit en plusieurs dieux",
+     "Qui ne voyage jamais",
+     "Qui parle une seule langue"
+    ],
+    "e": "L'islam, le christianisme et le judaïsme sont monothéistes."
+   },
+   {
+    "id": "va-naissance-8",
+    "lesson": "naissance",
+    "q": "Comment s'appelle le lieu de prière des musulmans ?",
+    "a": "La mosquée",
+    "o": [
+     "La cathédrale",
+     "La synagogue",
+     "Le donjon"
+    ],
+    "e": "Les musulmans prient à la mosquée."
+   },
+   {
+    "id": "va-expansion-1",
+    "lesson": "expansion",
+    "q": "Autour de quelle mer le monde musulman s'est-il étendu ?",
+    "a": "La mer Méditerranée",
+    "o": [
+     "La mer du Nord",
+     "La mer Baltique",
+     "La Manche"
+    ],
+    "e": "Au VIIIe siècle, il va de l'Espagne jusqu'à l'Asie."
+   },
+   {
+    "id": "va-expansion-2",
+    "lesson": "expansion",
+    "q": "Qui dirigeait les Francs à la bataille de Poitiers ?",
+    "a": "Charles Martel",
+    "o": [
+     "Charlemagne",
+     "Clovis",
+     "Charles VII"
+    ],
+    "e": "Charles Martel dirigeait les Francs. Il était maire du palais, pas roi."
+   },
+   {
+    "id": "va-expansion-3",
+    "lesson": "expansion",
+    "q": "En quelle année a lieu la bataille de Poitiers ?",
+    "a": "En 732",
+    "o": [
+     "En 476",
+     "En 1337",
+     "En 622"
+    ],
+    "e": "La bataille de Poitiers a lieu en 732."
+   },
+   {
+    "id": "va-expansion-4",
+    "lesson": "expansion",
+    "q": "Charles Martel était...",
+    "a": "maire du palais",
+    "o": [
+     "roi de France",
+     "empereur romain",
+     "pape"
+    ],
+    "e": "Il avait le pouvoir, mais il n'a jamais été roi. Son petit-fils est Charlemagne."
+   },
+   {
+    "id": "va-expansion-5",
+    "lesson": "expansion",
+    "q": "Dans quel pays d'Europe juifs, chrétiens et musulmans ont-ils vécu côte à côte au Moyen Âge ?",
+    "a": "L'Espagne",
+    "o": [
+     "L'Angleterre",
+     "La Suède",
+     "La Pologne"
+    ],
+    "e": "Une grande partie de l'Espagne faisait alors partie du monde musulman."
+   },
+   {
+    "id": "va-expansion-6",
+    "lesson": "expansion",
+    "q": "Range dans l'ordre :",
+    "a": "L'Hégire, Poitiers, Jeanne d'Arc",
+    "o": [
+     "Poitiers, l'Hégire, Jeanne d'Arc",
+     "Jeanne d'Arc, Poitiers, l'Hégire",
+     "L'Hégire, Jeanne d'Arc, Poitiers"
+    ],
+    "e": "622, puis 732, puis 1429."
+   },
+   {
+    "id": "va-civilisation-1",
+    "lesson": "civilisation",
+    "q": "Qu'est-ce qu'un calife ?",
+    "a": "Un chef politique et religieux",
+    "o": [
+     "Un marchand d'épices",
+     "Un savant des étoiles",
+     "Un bateau de commerce"
+    ],
+    "e": "Le calife dirigeait l'empire. Les émirs gouvernaient les provinces."
+   },
+   {
+    "id": "va-civilisation-2",
+    "lesson": "civilisation",
+    "q": "Qui gouvernait les provinces de l'empire arabe ?",
+    "a": "Les émirs",
+    "o": [
+     "Les chevaliers",
+     "Les évêques",
+     "Les astronomes"
+    ],
+    "e": "Chaque province était dirigée par un émir."
+   },
+   {
+    "id": "va-civilisation-3",
+    "lesson": "civilisation",
+    "q": "De quel pays viennent à l'origine les chiffres que nous utilisons ?",
+    "a": "De l'Inde",
+    "o": [
+     "De la France",
+     "De l'Angleterre",
+     "De la Grèce"
+    ],
+    "e": "Ils sont nés en Inde. Les savants arabes les ont adoptés, puis transmis à l'Europe."
+   },
+   {
+    "id": "va-civilisation-4",
+    "lesson": "civilisation",
+    "q": "Pourquoi dit-on « chiffres arabes » ?",
+    "a": "Les Arabes les ont transmis à l'Europe",
+    "o": [
+     "Ils ont été trouvés dans le désert",
+     "Ils s'écrivent à l'encre noire",
+     "Un roi arabe les a vendus"
+    ],
+    "e": "L'Europe les a appris des savants arabes, qui les tenaient de l'Inde."
+   },
+   {
+    "id": "va-civilisation-5",
+    "lesson": "civilisation",
+    "q": "Que rapportaient les marchands du monde arabe ?",
+    "a": "Des épices et de la soie",
+    "o": [
+     "Des pommes de terre et du maïs",
+     "Des tomates et du cacao",
+     "Des sapins et de la neige"
+    ],
+    "e": "Ils faisaient du commerce avec l'Inde et l'Afrique. Le maïs et le cacao viennent d'Amérique."
+   },
+   {
+    "id": "va-civilisation-6",
+    "lesson": "civilisation",
+    "q": "Quelle ville était un grand centre du monde musulman ?",
+    "a": "Bagdad",
+    "o": [
+     "Londres",
+     "Orléans",
+     "Genève"
+    ],
+    "e": "Bagdad, Damas et Le Caire étaient de grands centres d'art et de savoir."
+   },
+   {
+    "id": "va-civilisation-7",
+    "lesson": "civilisation",
+    "q": "Qu'étudiaient les astronomes arabes ?",
+    "a": "Le mouvement des planètes",
+    "o": [
+     "Les racines des arbres",
+     "Les règles des tournois",
+     "Les recettes de cuisine"
+    ],
+    "e": "Ils observaient le ciel et mesuraient la position des étoiles."
+   },
+   {
+    "id": "va-civilisation-8",
+    "lesson": "civilisation",
+    "q": "À quoi sert un astrolabe ?",
+    "a": "À se repérer grâce aux étoiles",
+    "o": [
+     "À moudre le grain",
+     "À peser les épices",
+     "À écrire des lettres"
+    ],
+    "e": "C'est un instrument qui mesure la hauteur des étoiles."
+   }
+  ],
+  "lieu": {
+   "naissance": [
+    "Chez moi, à Valence d'Espagne, l'appel à la prière résonne au-dessus des jardins.",
+    "Dans ma ville, on compte les années à partir de 622. Et vous, vous comptez depuis quand ?"
+   ],
+   "expansion": [
+    "Il y a deux Valence ! La mienne est en Espagne, au bord de la Méditerranée. Je me suis un peu trompé de fleuve.",
+    "Chez moi, on entend parler arabe, et bien d'autres langues sur le marché."
+   ],
+   "civilisation": [
+    "Près de chez moi, à Xàtiva, on fabrique du papier. En France, presque personne n'en a encore vu !",
+    "Avec vos chiffres romains, essayez donc de multiplier 48 par 7. Les miens vont bien plus vite !"
+   ]
+  }
+ }
+}
