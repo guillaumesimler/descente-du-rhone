@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Relecture : La Descente du Rhône</title>
+<style>body{font:17px/1.5 system-ui,sans-serif;max-width:1000px;margin:0 auto;padding:20px 16px;color:#14274a}h2{margin-top:40px;border-bottom:3px solid #0b6f86}h3{margin:26px 0 8px}.q{border-left:4px solid #cfd9e8;padding:4px 14px;margin:14px 0}.q p{margin:3px 0}.q b.t{font-size:19px}.a{color:#1f7a46;font-weight:700}.o{color:#8a3a26}.e,small{color:#52658a}.lieu{background:#fff7dc;border-radius:10px;padding:8px 14px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid #cfd9e8;vertical-align:top}.scroll{overflow-x:auto}</style></head>
+<body><h1>Relecture</h1><p>Toutes les questions des trois arrêts, mot pour mot, avec la bonne réponse en vert, les trois fausses et l'explication. Puis les mots, les portes et les verbes. Pour corriger une question : <code>contenu.json</code>.</p><nav id="nav"></nav><div id="out">Chargement...</div>
+<script>const V='?t='+Date.now();window.TEST_DISK={getItem:()=>null,setItem(){}};document.write(['mots','jeu'].map(f=>`<script src="${f}.js${V}"><\/script>`).join(''));</script>
+<script>
+const E=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+fetch('contenu.json'+V).then(r=>r.json()).then(b=>{setBank(b);let h='';
+for(const[id,name]of[['geneve','Genève'],['lyon','Lyon'],['valence','Valence']]){const B=b[id];h+=`<h2 id="${id}">${name} : ${B.questions.length} questions, 8 par visite</h2>`;
+for(const[l,n]of Object.entries(B.draw)){const qs=B.questions.filter(q=>q.lesson===l);h+=`<h3>${l} <small>${n} sur ${qs.length} à chaque visite</small></h3><div class="lieu">${B.lieu[l].map(x=>`<div>« ${E(x)} »</div>`).join('')}</div>`+qs.map(q=>`<div class="q"><p><b class="t">${E(q.q)}</b> <small>${q.id}</small></p><p class="a">${E(q.a)}</p><p class="o">${q.o.map(E).join(' · ')}</p><p class="e">${E(q.e)}</p></div>`).join('')}}
+const words=(l)=>`<div class="scroll"><table><tr><th>Mot</th><th>Étoiles</th><th>Ce que dit la voix</th><th>Astuce</th><th></th></tr>${l.map(w=>`<tr><td><b>${w.w}</b></td><td>${'★'.repeat(w.s)}</td><td>${w.say}</td><td>${w.tip||''}</td><td><button onclick="new Audio('audio/${w.id}.mp3').play()">Écouter</button></td></tr>`).join('')}</table></div>`;
+h+=`<h2 id="nouveaux">Les 12 mots nouveaux</h2>${words(b.words)}<h2 id="mots">Les mots repris de Pirouette</h2>${words(MOTS.words)}`;
+h+=`<h2 id="portes">Les portes</h2>${MOTS.gates.map(g=>`<div class="q"><p>${g.s.replace('▢',`<span class="a">${g.a}</span>`)}</p><p class="e">${g.e}</p></div>`).join('')}`;
+h+=`<h2 id="verbes">Les verbes et leurs formes fausses</h2><div class="scroll"><table>${Object.entries(VERBS).map(([v,x])=>`<tr><th>${v}</th>${x.f.map((f,i)=>`<td><span class="a">${f}</span><br><small>${x.near[i].join('<br>')}</small></td>`).join('')}</tr>`).join('')}</table></div><h3>Les phrases de verbes</h3>${VSENT.map(s=>`<p>${s.s.replace('▢',`<span class="a">${VERBS[s.v].f[s.p]}</span>`)}</p>`).join('')}`;
+document.getElementById('out').innerHTML=h;document.getElementById('nav').innerHTML=[...document.querySelectorAll('h2')].map(x=>`<a href="#${x.id}">${x.textContent}</a>`).join(' · ');});
+</script></body></html>

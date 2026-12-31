@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Vérification : La Descente du Rhône</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:20px auto;padding:0 16px}#sum{font-size:26px;font-weight:700}.ko{color:#b3261e}.ok{color:#1f7a46}#stage{position:absolute;left:-9999px;width:800px}</style></head>
+<body><h1>Vérification</h1><p id="sum">En cours...</p><ul id="log"></ul><div id="stage"><main id="app"></main></div>
+<script>
+/* Un faux disque : la vraie sauvegarde de l'appareil n'est jamais lue ni écrite ici */
+class FakeDisk { constructor(o = {}) { this.m = { ...o }; this.writes = []; } getItem(k) { return k in this.m ? this.m[k] : null; } setItem(k, v) { this.writes.push(k); this.m[k] = String(v); } }
+window.TEST_DISK = new FakeDisk(); window.TEST_FAST = true;
+const errors = []; window.addEventListener('error', e => errors.push(e.message)); window.addEventListener('unhandledrejection', e => errors.push(String(e.reason)));
+const v = '?t=' + Date.now();   // toujours les derniers fichiers
+document.write(['mots', 'jeu', 'textes', 'dessins', 'app'].map(f => `<script src="${f}.js${v}"><\/script>`).join(''));
+</script>
+<script>
+let bad = 0, n = 0; const log = document.getElementById('log');
+function line(name, msgs) { const li = document.createElement('li'); li.className = msgs.length ? 'ko' : 'ok'; li.textContent = `${name} : ${msgs.length ? msgs.slice(0, 6).join(' | ') : 'ok'}`; log.appendChild(li); bad += msgs.length; }
+async function T(name, f) { const m = []; try { await f((c, t) => { n++; if (!c) m.push(t); }); } catch (e) { m.push('exception : ' + e.message + ' ' + (e.stack || '').split('\n')[1]); } line(name, m); }
+const D = (d, h = 10) => new Date(2027, 0, d, h), fresh = id => { const g = loadGame(new FakeDisk()); return openProfile(g, id, D(1), new FakeDisk()); };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+/* Joue une étape sans écran : `misses` chavirages d'abord */
+function play(P, id, misses, day = D(1), t = 20) { const r = startStage(P, id, day); let k = misses; while (!r.over) { answerStage(P, r, k-- <= 0, t, day); rolled(P, r); } return { r, out: finishStage(P, r, day) }; }
+function playStop(P, id, right, day = D(1)) { const s = startStop(P, id, day); s.phase = 'ask'; for (let i = 0; i < 8; i++) { answerStop(P, s, i < right, day); if (s.phase === 'card') stopNext(P, s, day); } return s; }
+const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOString(), last: D(1).toISOString(), n: 1 }; });
+
+(async () => {
+  await ready;
+  const raw = await (await fetch('contenu.json' + v)).json(), bank = ['geneve', 'lyon', 'valence'];
+  await T('Banque : 4 choix différents, une seule bonne réponse, ids uniques, tirage de 8, une phrase par leçon', ok => {
+    const ids = [], pir = new Set([...MOTS.words, ...MOTS.gates].map(x => x.id));
+    for (const b of bank) { const B = raw[b];
+      B.questions.forEach(q => { ids.push(q.id); const c = [q.a, ...q.o]; ok(c.length === 4 && new Set(c.map(x => x.trim().toLowerCase())).size === 4, q.id + ' : choix'); ok(q.e && B.draw[q.lesson], q.id + ' : explication ou leçon'); });
+      ok(Object.values(B.draw).reduce((a, x) => a + x, 0) === 8, b + ' : total du tirage');
+      for (const [l, k] of Object.entries(B.draw)) { ok(B.questions.filter(q => q.lesson === l).length >= k, b + ' ' + l + ' : pas assez de questions'); ok(B.lieu[l] && B.lieu[l].length >= 1 && B.lieu[l].every(Boolean), b + ' ' + l + ' : lieu'); } }
+    ok(raw.geneve.questions.length === 45 && raw.lyon.questions.length === 35 && raw.valence.questions.length === 22 && raw.words.length === 12, 'nombre de questions');
+    raw.words.forEach(w => { ids.push(w.id); const g = w.gap.match(/^(.*)\[(.*)\](.*)$/); ok(g && g[1] + g[2] + g[3] === w.w, w.id + ' : gap'); ok([1, 2, 3].includes(w.s), w.id + ' : étoiles'); });
+    ok(new Set(ids).size === ids.length, 'id en double'); ids.forEach(i => ok(!pir.has(i) && !/^d(6a|6b|7_|3_)\d/.test(i), i + ' existe dans Pirouette'));
+  });
+  await T('Contenu copié : chaque mot, porte et verbe se joue et sa bonne réponse est acceptée', ok => {
+    const kb = new Set(KB.join('') + ' ');
+    WORDS.forEach(w => { const q = { key: 'w:' + w.id, form: 'word' }, x = view(q); ok(typedOk(q, x.answer) && typedOk(q, w.w) && typedOk(q, w.w.toUpperCase()), w.id); w.alt.forEach(a => ok(!typedOk(q, w.gap.replace(/\[.*\]/, a)), w.id + ' accepte ' + a)); [...x.answer.toLowerCase()].forEach(c => ok(kb.has(c), `${w.id} : pas de touche ${c}`)); });
+    MOTS.gates.forEach(g => ['gate2', 'gate6', 'gatetype'].forEach(form => { const q = dress({ key: 'g:' + g.id, form }), x = view(q); ok(answerOk(q, x.answer), g.id); if (q.opts) ok(q.opts.filter(o => o === x.answer).length === 1, g.id + ' choix'); }));
+    VERB_KEYS.forEach(k => { const q = dress({ key: k, form: 'verb' }), a = view(q).answer; ok(new Set(q.opts).size === 4 && q.opts.filter(o => o === a).length === 1, k + ' choix'); ok(typedOk({ key: k, form: 'verbtype', pron: 0 }, a), k); [...a].forEach(c => ok(kb.has(c), k + ' touche ' + c)); });
+    VSENT.forEach((s, i) => ok(VERBS[s.v] && s.s.includes('▢') && VERBS[s.v].f[s.p], 'phrase ' + i));
+  });
+  await T('Étapes : 12 questions, 4 de chaque genre, jamais 3 de suite, aucune en double, formes et étoiles prévues, divisions exactes', ok => {
+    for (const id of STAGE_IDS) for (let r = 0; r < 120; r++) {
+      const P = fresh('elena'); if (r % 2) [...shuffle(FACT_KEYS).slice(0, 5), ...shuffle(DIV_KEYS).slice(0, 5), ...shuffle(VERB_KEYS).slice(0, 5), ...shuffle(WORDS).slice(0, 25).map(w => 'w:' + w.id), 'g:g01', 'g:g09', 'g:g20', 'g:g40', 'g:g46', 'x:rien', 'w:inconnu'].forEach(k => { P.miss[k] = 1 + Math.floor(Math.random() * 4); });
+      const S = STAGES[id], qs = buildStage(P, id, D(1)), ks = qs.map(q => FORM_KIND(q.form));
+      ok(qs.length === 12 && ['m', 'g', 's'].every(k => ks.filter(x => x === k).length === 4), id + ' : 4 de chaque'); ok(!ks.some((k, i) => i > 1 && k === ks[i - 1] && k === ks[i - 2]), id + ' : trois de suite');
+      ok(new Set(qs.map(q => q.key)).size === 12, id + ' : en double'); const fam = qs.filter(q => 'fd'.includes(q.key[0])).map(q => family(q.key)[0]); ok(new Set(fam).size === 4, id + ' : même fait');
+      ok(JSON.stringify(qs.filter(q => FORM_KIND(q.form) === 'm').map(q => q.form).sort()) === JSON.stringify(S.m.slice().sort()), id + ' : formes de calcul'); ok(qs.filter(q => FORM_KIND(q.form) === 'g').every(q => q.form === S.g && q.key[0] === (S.g.startsWith('gate') ? 'g' : 'v')), id + ' : grammaire');
+      const ws = qs.filter(q => q.form === 'word').map(q => wordById(q.key.slice(2))); ok(ws.every(w => S.stars.includes(w.s)), id + ' : étoiles'); ok(ws.filter(w => NEW_IDS.has(w.id)).length >= S.fresh, id + ' : mots nouveaux');
+      ok(qs.filter(q => q.back).length <= 3, id + ' : plus de 3 ratés'); if (r % 2) ok(qs.filter(q => q.back).length === 3, id + ' : ses ratés ne reviennent pas');
+      qs.forEach(q => { const x = view(q); ok(x.answer && x.answer !== 'undefined' && x.right, q.key + ' : vue'); if (q.key[0] === 'd') { const [c, d] = divParts(q.key); ok(c % d === 0 && d >= 2 && d <= 10 && c / d >= 2 && c / d <= 10, q.key + ' : pas exacte'); } if (x.ui === 'pad') { const [l, rr] = x.show.replace(/<span.*?<\/span>/, x.answer).split(' = '), m = l.split(' '); ok((m[1] === '×' ? m[0] * m[2] : m[0] / m[2]) === +rr, q.key + ' ' + q.form + ' : calcul faux'); } });
+    }
+    ok(LIMIT.m === 8 && LIMIT.gc === 12 && LIMIT.gt === 25 && LIMIT.s === 25, 'temps');
+  });
+  await T('Étapes : gagnée avec 3 chavirages, perdue au 4e ; étape 6 avec astrolabe, gagnée avec 4, perdue au 5e', ok => {
+    for (const id of STAGE_IDS) for (let m = 0; m <= 5; m++) { const P = fresh('sarah'), { r, out } = play(P, id, m); ok(out.won === (m <= 3), `${id} avec ${m}`); if (out.won) ok(r.right + r.falls === 12, id + ' : pas 12 questions'); else ok(r.falls === 4, id + ' : perdue à ' + r.falls); }
+    for (let m = 3; m <= 6; m++) { const P = fresh('sarah'); P.pieces = 6; ok(play(P, '6', m).out.won === (m <= 4), 'astrolabe avec ' + m); ok(play(P, '6', m).out.won === (m <= 4), 'astrolabe, essai suivant, avec ' + m); ok(play(P, '5', m).out.won === (m <= 3), "l'astrolabe joue à l'étape 5"); }
+    const P = fresh('elena'), r = startStage(P, '1', D(1)); for (let i = 0; i < 11; i++) answerStage(P, r, true, 0.5, D(1)); ok(!r.over, 'gagnée avant la 12e'); const k = r.qs[11].key; answerStage(P, r, false, null, D(1)); ok(!r.over && r.phase === 'roll' && r.i === 11, 'chavirage sur la 12e'); ok(P.miss[k] === 1, 'raté pas noté'); rolled(P, r); ok(r.over === 'won', 'gagnée après la 12e');
+  });
+  await T('Reprise : 6 questions et 2 chavirages, puis la même question', ok => {
+    const disk = new FakeDisk(), g = loadGame(disk), P = openProfile(g, 'elena', D(1), disk); const r = startStage(P, '1', D(1)); [1, 0, 1, 1, 0, 1].forEach(x => { answerStage(P, r, !!x, 3, D(1)); rolled(P, r); }); saveGame(g, disk);
+    const q = JSON.stringify(stageQ(r)), pot = r.pot, g2 = loadGame(disk), P2 = g2.profiles.elena, r2 = startStage(P2, '1', D(2)); ok(r2.i === 6 && r2.falls === 2, 'compte'); ok(JSON.stringify(stageQ(r2)) === q, 'autre question'); ok(r2.pot === pot && pot > 0 && P2.galets === 0, 'galets en pause'); ok(P2.stageLog.length === 0, 'pause notée comme défaite');
+    answerStage(P2, r2, false, 3, D(2)); saveGame(g2, disk); const r3 = loadGame(disk).profiles.elena.runs[1]; ok(r3.phase === 'roll' && r3.falls === 3, 'esquimautage perdu à la reprise');
+  });
+  await T('Étape perdue : la même recommence, les précédentes restent faites', ok => { const P = fresh('elena'); play(P, '1', 0); const { out } = play(P, '2', 9); ok(!out.won && P.done[1] && !P.done[2] && nextStep(P).id === '2' && !P.runs[2], 'état après la défaite'); const r = startStage(P, '2', D(1)); ok(r.i === 0 && r.falls === 0, 'nouveau départ'); });
+  await T('Arrêts : 6 passe, 5 va au détour, le détour ne reprend que les ratées, Valence laisse passer', ok => {
+    for (const id of ['G', 'L']) for (let k = 0; k <= 8; k++) { const P = fresh('elena'), s = playStop(P, id, k); ok(s.pass === (k >= 6), id + ' ' + k); ok(s.queue.length === (k >= 6 ? 0 : 8 - k), id + ' détour ' + k);
+      if (k < 6) { ok(JSON.stringify(s.queue) === JSON.stringify(s.missed), 'questions du détour'); ok(!finishStop(P, s, D(1)), 'sortie du détour trop tôt'); const pay = P.galets; let g = 0; answerDetour(s, false); while (s.queue.length && g++ < 50) answerDetour(s, true); ok(g === 8 - k, 'détour en ' + g); ok(P.galets === pay, 'le détour paie'); } ok(finishStop(P, s, D(1)) && P.done[id], id + ' pas ouvert'); }
+    for (let k = 0; k <= 8; k++) { const P = fresh('sarah'), s = playStop(P, 'V', k); ok(s.pass && finishStop(P, s, D(1)) && P.done.V, 'Valence ' + k); ok(astrolabe(P) === (k >= 6), 'astrolabe ' + k); }
+    const P = fresh('elena'), seen = new Set(); for (let r = 0; r < 3; r++) { const s = startStop(P, 'G', D(1)); s.qs.forEach(q => { const x = bankQ(q.id); if (x.lesson !== 'jeanne' && x.lesson !== 'guerre' || r < 3) ok(!seen.has(q.id), 'déjà vue ' + q.id); seen.add(q.id); ok(q.o.length === 4 && q.o.includes(x.a), 'choix ' + q.id); }); s.phase = 'ask'; for (let i = 0; i < 8; i++) answerStop(P, s, true); finishStop(P, s, D(1)); }
+  });
+  await T('Profils : jouer avec une fille ne change rien pour l\'autre', ok => { const g = loadGame(new FakeDisk()), a = openProfile(g, 'elena', D(1), new FakeDisk()), b = openProfile(g, 'sarah', D(1), new FakeDisk()); const s = JSON.stringify(b); play(a, '1', 1); play(a, '2', 9); playStop(a, 'G', 7); a.galets = 500; buy(a, 'casque'); ok(JSON.stringify(b) === s, 'Sarah a changé'); });
+  await T('Ses ratés : copie de Pirouette pour Elena seulement, guéris après deux jours différents', ok => {
+    const pv = JSON.stringify({ miss: { 'w:poing': 2, 'g:g09': 1, 'v:faire:4': 3, 'f:7×8': 1, 'd:56÷7': 1, 'p:d6a1:0': 4, 'w:rien': 2, 'f:12×3': 1, 'w:chat': 0 }, carrots: 99 }), d = new FakeDisk({ 'pirouette.v1': pv }), g = loadGame(d);
+    ok(JSON.stringify(Object.keys(openProfile(g, 'elena', D(1), d).miss).sort()) === JSON.stringify(['d:56÷7', 'f:7×8', 'g:g09', 'v:faire:4', 'w:poing']), 'clés copiées'); ok(g.profiles.elena.galets === 0, 'carottes lues'); ok(!Object.keys(openProfile(g, 'sarah', D(1), d).miss).length, 'Sarah'); ok(d.getItem('pirouette.v1') === pv && !d.writes.length, 'pirouette.v1 écrite');
+    for (const x of ['', '{', 'null', '[]', '3', '{"miss":7}', '{"miss":null}', '{"miss":{"w:poing":"a"}}']) { const e = new FakeDisk({ 'pirouette.v1': x }); ok(openProfile(loadGame(e), 'elena', D(1), e), 'sauvegarde cassée ' + x); } for (const x of ['', '{', 'null', '[]', '{"profiles":{"elena":{"runs":3,"owned":{}}}}']) ok(Array.isArray(openProfile(loadGame(new FakeDisk({ [KEY]: x })), 'elena').owned), 'notre sauvegarde cassée ' + x);
+    const P = g.profiles.elena; noteRight(P, 'w:poing', 'j1'); noteRight(P, 'w:poing', 'j1'); ok(P.miss['w:poing'], 'guéri en un jour'); noteMiss(P, 'w:poing'); noteRight(P, 'w:poing', 'j2'); ok(P.miss['w:poing'], 'un raté efface les jours'); noteRight(P, 'w:poing', 'j3'); ok(!P.miss['w:poing'], 'pas guéri');
+  });
+  await T('Simulation : chances de gagner à 3 points près', ok => { const res = [[.9, .97], [.85, .91], [.8, .80], [.7, .49]].map(([a, w]) => { const s = simulate(a, 6000); ok(Math.abs(s - w) <= .03, `${a} donne ${s.toFixed(3)} au lieu de ${w}`); return s; }); ok(simulate(.8, 3000, 4) > res[2], 'astrolabe sans effet'); });
+  await T('Galets : prime une fois par jour, moitié si perdue, rien en pause, élan', ok => {
+    const P = fresh('elena'); let { out } = play(P, '1', 0); ok(out.pot === 24 && out.banked === 39 && P.galets === 39, 'gagnée : ' + out.banked); out = play(P, '1', 0).out; ok(out.banked === 24 && P.galets === 63, 'deuxième du jour'); out = play(P, '1', 0, D(2)).out; ok(out.banked === 39, 'le lendemain');
+    out = play(P, '1', 0, D(3), .5).out; ok(out.pot === 36 && out.paddle && P.paddles.includes('1'), 'élans'); const g0 = P.galets, r = startStage(P, '2', D(3)); for (let i = 0; i < 5; i++) answerStage(P, r, true, 20, D(3)); const pot = r.pot; ok(P.galets === g0, 'payé avant la fin'); while (!r.over) { answerStage(P, r, false, 1, D(3)); rolled(P, r); } ok(r.pot === pot, "l'esquimautage paie"); finishStage(P, r, D(3)); ok(P.galets === g0 + Math.floor(pot / 2), 'moitié'); ok(finishStage(P, r, D(3)) === null && P.galets === g0 + Math.floor(pot / 2), 'payée deux fois');
+    const Q = fresh('sarah'); playStop(Q, 'G', 6); ok(Q.galets === 22, 'arrêt à 6 : ' + Q.galets); delete Q.stops.G; playStop(Q, 'G', 8); ok(Q.galets === 38, 'prime du jour'); delete Q.stops.G; playStop(Q, 'G', 5, D(2)); ok(Q.galets === 48, 'arrêt à 5');
+    ok(limitOf({ form: 'mul' }) / 2 === 4, 'limite'); const E = fresh('elena'), e = startStage(E, '1', D(1)), lim = limitOf(stageQ(e)); ok(answerStage(E, e, true, lim / 2, D(1)).elan, 'élan à la moitié'); const l2 = limitOf(stageQ(e)); ok(!answerStage(E, e, true, l2 / 2 + .1, D(1)).elan, 'élan trop tard');
+  });
+  await T('Boutique : prix, exploits, bourse jamais négative, une pièce par place, seulement l\'apparence', ok => {
+    ok(SHOP.length === 12 && SHOP.reduce((s, g) => s + g.price, 0) === 2920, 'total'); const g = loadGame(new FakeDisk()), P = openProfile(g, 'elena', D(1), new FakeDisk()), Q = openProfile(g, 'sarah', D(1), new FakeDisk()), sq = JSON.stringify(Q);
+    SHOP.forEach(x => ok(!buy(P, x.id), x.id + ' gratuit')); P.galets = 29; ok(!buy(P, 'pagaie') && P.galets === 29, 'achat à 29'); P.galets = 30; ok(buy(P, 'pagaie') && P.galets === 0 && !buy(P, 'pagaie'), 'achat à 30'); P.galets = 5000; ['pagaie2', 'proue', 'kayak'].forEach(x => ok(!buy(P, x), x + ' sans exploit'));
+    const before = STAGE_IDS.map(i => maxFalls(P, i)).join(), lim = JSON.stringify(LIMIT); play(P, '1', 1); ok(!featOk(P, 'pagaie2'), 'exploit à 1 chavirage'); play(P, '1', 0); ok(featOk(P, 'pagaie2'), 'sans chavirer'); STAGE_IDS.slice(1).forEach(i => play(P, i, 1)); ok(feat(P, 'kayak').n === 6, 'six étapes'); markDone(P, 'A', D(1)); P.galets = 5000;
+    SHOP.forEach(x => { if (!P.owned.includes(x.id)) ok(buy(P, x.id), x.id); ok(P.galets >= 0, 'bourse négative'); }); ok(P.owned.length === 12 && P.galets === 5000 - 2890, 'dépense'); ok(P.worn.pagaie2 && !P.worn.pagaie && P.worn.kayak && !P.worn.peinture && !P.worn.proue, 'places'); wear(P, 'pagaie', true); wear(P, 'peinture', true); ok(P.worn.pagaie && !P.worn.pagaie2 && P.worn.peinture && !P.worn.kayak, 'échange'); wear(Q, 'casque', true); ok(JSON.stringify(Q) === sq, 'Sarah a changé'); ok(STAGE_IDS.map(i => maxFalls(P, i)).join() === before && JSON.stringify(LIMIT) === lim, 'un trésor aide au jeu');
+    ok(goodieIcon('compagnon', 'elena') !== goodieIcon('compagnon', 'sarah') && /castor/.test(goodie('compagnon').elena) && /loutre/.test(goodie('compagnon').sarah), 'compagnons');
+    for (const id in PLAYERS) { for (const x of SHOP) { const s = kayaker(null, id, { only: [x.id] }); ok(s.includes('l-' + x.id) && !/undefined|NaN/.test(s + goodieIcon(x.id, id, true)), id + ' ' + x.id); } const all = new DOMParser().parseFromString(kayaker(null, id, { only: SHOP.map(x => x.id).filter(x => x !== 'kayak') }), 'image/svg+xml'); ok(!all.querySelector('parsererror'), id + ' svg'); }
+  });
+  await T('Enregistrements : un fichier par mot et par porte', async ok => { const l = WORDS.concat(MOTS.gates), miss = []; for (let i = 0; i < l.length; i += 8) await Promise.all(l.slice(i, i + 8).map(async w => { const r = await fetch(`audio/${w.id}.mp3`, { method: 'HEAD' }); if (!r.ok) miss.push(w.id); })); ok(!miss.length, 'manquent : ' + miss.join(', ')); });
+
+  /* Le vrai jeu, en cliquant sur les vrais boutons */
+  const app = document.getElementById('app'), seen = new Set(), dash = new Set(), texts = [];
+  const look = () => { const t = app.textContent, page = app.className; seen.add(page); if (/\u2014/.test(t + app.innerHTML)) dash.add(page); if (/undefined|NaN|\[object|\{pet\}|\{name\}/.test(t)) texts.push(page + ' : ' + (t.match(/.{0,30}(undefined|NaN|\[object|\{pet\}|\{name\}).{0,20}/) || [''])[0]); };
+  const step = async (max, f) => { for (let i = 0; i < max; i++) { if (f()) return true; await wait(1); } return false; };
+  const click = async t => { const f = () => [...app.querySelectorAll('button')].find(b => b.textContent.replace(/\u00a0/g, ' ').trim().startsWith(t)); if (!await step(900, f)) throw new Error(`bouton « ${t} » absent de ${app.className} : ${app.textContent.slice(0, 90)}`); look(); f().click(); await wait(1); look(); };
+  const nav = async h => { go(h); await wait(4); look(); };
+  const type = s => { for (const c of s) { const b = [...app.querySelectorAll('.kk')].find(x => x.textContent === c || (c === ' ' && x.classList.contains('space'))); b.click(); } app.querySelector('.kk.ok').click(); };
+  const give = right => { const x = U.view, a = x.answer; if (x.ui === 'pad') { [...(right ? a : '1' + a)].slice(0, 3).forEach(c => [...app.querySelectorAll('.key')].find(b => b.textContent === c).click()); app.querySelector('.key.ok').click(); } else if (x.ui === 'type') type(right ? a.toLowerCase() : 'zzz'); else { const i = U.opts.findIndex(o => (o === a) === right); app.querySelectorAll('.opt')[i].click(); } };
+  async function uiStage(id, misses, start) {
+    if (start) await click(start); let m = misses, first = true;
+    for (let guard = 0; guard < 60; guard++) {
+      if (!await step(900, () => !U || U.end || !U.locked)) throw new Error('étape bloquée'); if (U.end && !U.locked) { } if (U.end) break; look();
+      const i = U.run.i; if (m > 0) { m--; if (first) { first = false; answered(null); } else give(false); look(); if (U.end) { await click('Rentrer au bivouac'); break; }
+        await click('Je me redresse !'); if (m % 2) { give(false); look(); await click('Je me redresse !'); } give(true); } else give(true);
+      look(); if (!await step(900, () => U.end || U.run.i !== i || app.className === 'page-stage')) throw new Error('question bloquée');
+    }
+    if (!await step(900, () => app.className === 'page-stage')) throw new Error("pas d'écran de fin"); look();
+  }
+  async function uiStop(right) {
+    await click('Je réponds'); let r = right;
+    for (let i = 0; i < 8; i++) { if (!await step(900, () => !U.locked && U.st.phase === 'ask' && U.st.i === i)) throw new Error('question ' + i + ' bloquée'); look(); const good = r-- > 0; app.querySelectorAll('.opt')[U.opts.findIndex(o => (o === U.q.a) === good)].click(); if (!good) await click("J'ai compris"); look(); }
+    if (!await step(900, () => app.className === 'page-stage')) throw new Error('pas de verdict'); look();
+  }
+  async function detour() { let once = true; for (let i = 0; i < 30 && U.st.queue.length; i++) { await step(900, () => !U.locked); const good = !once; once = false; const k = U.st.queue.length; app.querySelectorAll('.opt')[U.opts.findIndex(o => (o === U.q.a) === good)].click(); look(); if (!good) await click("J'ai compris"); else await step(900, () => U.st.queue.length < k && (!U.locked || app.className === 'page-stage')); } await step(900, () => app.className === 'page-stage'); look(); }
+  const pv = JSON.stringify({ name: 'x', carrots: 12, miss: { 'w:poing': 2, 'f:7×8': 1, 'v:dire:4': 1 } }); TEST_DISK.m['pirouette.v1'] = pv;
+  await T('Partie complète pour chaque fille, à travers l\'écran', async ok => {
+    for (const id in PLAYERS) {
+      const failed = id === 'elena' ? 'G' : 'L', other = JSON.stringify(G.profiles[PLAYERS[id].other] || null);
+      await nav('#'); await click(PLAYERS[id].name); await click('En route !'); ok(app.className === 'page-map', id + ' : la carte'); await nav('#etape/3'); ok(app.className === 'page-map', id + ' : étape 3 ouverte trop tôt');
+      for (const s of STEPS) {
+        await nav(stepHash(s.id)); if (s.type === 'end') { ok(/Celle-ci, on la mange/.test(app.textContent), 'fin'); ok(app.textContent.includes('au chaud') === (id === 'elena'), 'soupe au chaud pour ' + id); continue; }
+        if (s.type === 'stage') {
+          if (s.id === '2' && id === 'elena') { await uiStage('2', 4, "C'est parti !"); ok(!me().done[2] && /bivouac/.test(app.textContent), 'étape perdue'); await click('On repart du bivouac'); }
+          if (s.id === '3') { await click("C'est parti !"); give(true); await step(900, () => U.run.i === 1 && !U.locked); await nav('#carte'); ok(/Reprendre l'étape/.test(app.textContent), 'reprendre'); G = loadGame(); await nav('#etape/3'); ok(me().runs[3].i === 1, 'pause'); ok(!/Recommencer/.test(app.textContent), 'recommencer'); await uiStage('3', 1, "Reprendre l'étape"); }
+          else await uiStage(s.id, s.id === '6' ? (id === 'elena' ? 4 : 3) : s.id === '1' ? 0 : 1, "C'est parti !");
+          ok(me().done[s.id], `${id} : étape ${s.id} pas gagnée`);
+        } else {
+          const good = s.id !== failed && !(id === 'sarah' && s.id === 'V'); await uiStop(good ? 7 : 5);
+          if (s.id === 'V') { await click('Dire au revoir'); ok(me().done.V, 'Valence'); continue; }
+          if (!good) { ok(!me().done[s.id], 'passée trop tôt'); await click('Reprendre les questions'); await detour(); } await click('Avancer');
+          if (s.id === 'G') { ok(/Mère Royaume/.test(app.textContent), 'histoire du garde'); await click('Filer sans bruit'); } ok(!me().done[s.id], 'fourche sautée'); await click('À droite'); ok(app.querySelector('.oops'), 'mauvais côté'); await click(s.id === 'G' ? 'À gauche' : 'Tout droit'); ok(me().done[s.id] && /On dort au bivouac/.test(app.textContent), 'bivouac');
+        }
+      }
+      const P = me(); ok(P.galets === P.earned && P.galets > 150, 'galets ' + P.galets); await nav('#journal'); ok(!/%|\/ 8|perdue/.test(app.textContent), 'une note dans le journal'); const o = PLAYERS[PLAYERS[id].other]; ok(!app.textContent.includes(o.name), "l'autre fille dans le journal");
+      P.galets = 4000; STAGE_IDS.forEach(s => { P.best[s] = Math.min(1, P.best[s]); }); await nav('#ponton');
+      for (const g of SHOP) { app.querySelector(`[data-id="${g.id}"] .buy`).click(); look(); if (!/Tu l'achètes/.test(app.textContent)) ok(false, 'pas de question'); await click('Oui !'); if (g.id === 'compagnon') ok(/Des castors/.test(app.textContent) === (id === 'elena'), 'message du castor'); await click('Superbe !'); }
+      ok(P.owned.length === 12, 'douze trésors'); await nav('#carte'); await nav('#journal'); await nav('#parents'); ok(JSON.stringify(G.profiles[PLAYERS[id].other] || null) === other, "l'autre profil a changé"); const rep = report(id); ok(!/\u2014|undefined|NaN/.test(rep) && rep.length > 300, 'bilan'); await nav('#carte');
+    }
+  });
+  await T('Pirouette : octet pour octet la même, et une seule clé écrite', ok => { ok(TEST_DISK.m['pirouette.v1'] === pv, 'pirouette.v1 a changé'); ok(TEST_DISK.writes.length > 50 && TEST_DISK.writes.every(k => k === KEY), 'autre clé écrite'); });
+  await T('Textes : aucun tiret long, aucun trou', ok => { ok(!dash.size, 'tiret long : ' + [...dash]); ok(!texts.length, texts.join(' ; ')); ok(!/\u2014/.test(JSON.stringify([raw, MOTS, VERBS, VSENT, T_STAGE, T_STOP, T_INTRO, T_END, T_BRAVO, T_PLOUF, T_LOST, SHOP, STEPS])), 'dans les données'); ok(['page-who', 'page-story', 'page-map', 'page-stage', 'page-game', 'page-shop', 'page-journal', 'page-parents'].every(p => seen.has(p)), 'écrans vus : ' + [...seen]); });
+  await T('Aucune erreur JavaScript', ok => ok(!errors.length, errors.join(' ; ')));
+  const s = document.getElementById('sum'); s.textContent = `${bad} problème${bad > 1 ? 's' : ''} (${n} contrôles)`; s.className = bad ? 'ko' : 'ok'; document.title = s.textContent;
+})();
+</script></body></html>
