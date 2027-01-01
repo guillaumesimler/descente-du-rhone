@@ -39,3 +39,40 @@ const T_END = `Sur le quai de Bollène, deux silhouettes agitent les bras.<br>«
 const T_WAIT = "« On garde la soupe au chaud pour l'autre ! »";
 const T_BRAVO = ['Bravo, {name} !', 'Belle pagaie !', 'Ça file !', '{pet} est fière de toi !', 'Porte franchie !', 'Tout en souplesse !', 'Exactement !'];
 const T_PLOUF = ['Plouf !', 'Plouf ! Elle est fraîche !', 'Plouf ! Les moustaches trempées !', 'Plouf ! Bonjour les poissons !'];
+
+/* ---------- Les trois rivières ---------- */
+const T_MORNING = `Le lendemain matin, à Uchaux. Ça sent le pain grillé.<br>« Bravo ! Jusqu'à Uchaux en mono-kayak ! » Grand-Père regarde {pet}. « Dis donc, tu es en pleine forme, toi ! »<br>Il déplie une vieille carte sur la table.<br>« Alors j'ai une idée. Trois rivières. Une bleue, une rouge... et une noire. On charge le mono-kayak ? »`;
+const T_FINALE = `Le canyon s'ouvre d'un coup. Devant {pet}, un lac turquoise, immense, tout calme.<br>Sur la rive, une nappe à carreaux. Grand-Mère sort un melon, du fromage et une énorme tarte.<br>« La bleue, la rouge, la noire ! » compte Grand-Père. « Je n'ai plus de rivière assez difficile pour toi. »<br>{pet} pose sa pagaie et regarde l'eau. « On recommence demain ? »`;
+Object.assign(T_STAGE, {
+  'gardon-1': { start: "Il a plu très fort dans les Cévennes. Derrière le mono-kayak, le Gardon gonfle les joues : c'est la gardonnade, la crue surprise ! {pet} enfonce sa pagaie.", won: "La gardonnade s'étale sur les galets et fait des bulles. Entre les falaises, ça sent le thym.", hit: 'La gardonnade se rapproche !' },
+  'gardon-2': { start: "Les cigales chantent si fort que la gardonnade se réveille. {pet} file entre les chênes verts et les buissons de romarin.", won: 'Les cigales se taisent, la gardonnade bâille. Voilà une jolie plage pour dormir.', hit: 'La gardonnade se rapproche !' },
+  'gardon-3': { start: "Devant, un pont immense, avec des arches et encore des arches. Derrière, la gardonnade veut passer dessous la première !", won: '{pet} glisse sous la grande arche. La gardonnade, elle, lève la tête et oublie de couler.', hit: 'La gardonnade se rapproche !' },
+  'gardon-4': { start: "Encore un effort jusqu'à Remoulins ! La gardonnade a pris son élan, et elle a mis ses plus grosses vagues.", won: "Remoulins ! La gardonnade dégonfle ses joues et redevient une petite rivière bien polie.", hit: 'La gardonnade se rapproche !' },
+  'ardeche-1': { start: "L'Ardèche saute de pierre en pierre. Ses rapides ont de la mousse plein les dents et ils ont vu le mono-kayak.", won: "Les rapides s'essoufflent. {pet} essore ses moustaches et rit.", hit: 'Les rapides se rapprochent !' },
+  'ardeche-2': { start: "Là-bas, une arche de pierre enjambe toute la rivière. Les rapides courent derrière {pet} pour y arriver avant elle.", won: "Le mono-kayak passe sous l'arche, et l'écho répond : « Bravo... avo... avo ! »", hit: 'Les rapides se rapprochent !' },
+  'ardeche-3': { start: "Un virage à gauche, un virage à droite, encore un à gauche... Les rapides prennent les méandres à toute vitesse.", won: "Les rapides ont la tête qui tourne. Ils s'assoient dans un creux et laissent passer {pet}.", hit: 'Les rapides se rapprochent !' },
+  'ardeche-4': { start: "Les dernières falaises ! Les rapides font leur plus gros bouillon pour arriver à Saint-Martin avant {pet}.", won: "Saint-Martin ! La rivière devient large et calme. Les rapides saluent et retournent jouer plus haut.", hit: 'Les rapides se rapprochent !' },
+  'verdon-1': { start: "À Castellane, l'eau est verte et froide. Une brume blanche descend du canyon et tend ses longs doigts vers le mono-kayak.", won: 'La brume perd sa route entre deux rochers. {pet} entend déjà gronder le canyon.', hit: 'La brume se rapproche !' },
+  'verdon-2': { start: "Le Couloir Samson ! Deux murs de pierre, et juste la place pour une pagaie. La brume se glisse derrière sans un bruit.", won: 'Le couloir est passé. La nuit tombe vite, au fond du canyon. Il faut monter le camp.', hit: 'La brume se rapproche !' },
+  'verdon-3': { start: "Les falaises montent, montent, et cachent presque le ciel. La brume du canyon joue à cache-cache avec {pet}.", won: 'Un rayon de soleil descend entre les falaises. La brume cligne des yeux et recule.', hit: 'La brume se rapproche !' },
+  'verdon-4': { start: "La dernière étape de la noire ! Au bout du canyon, quelque chose brille. La brume ne veut pas laisser {pet} le voir.", won: "La brume s'ouvre comme un rideau.", hit: 'La brume se rapproche !' }
+});
+/* Grand-Père raconte, après l'étape : jamais une question */
+const T_TALE = {
+  'gardon-3': "« Le Pont du Gard ! Les Romains l'ont bâti il y a presque deux mille ans, pendant l'Antiquité. Trois étages, près de 49 mètres de haut. Tout en haut, l'eau passait pour aller jusqu'à Nîmes : 50 kilomètres de voyage ! »",
+  'ardeche-2': "« Celui-là, personne ne l'a construit. C'est la rivière qui a creusé la roche, toute seule, avec beaucoup de patience : 54 mètres de haut ! »",
+  'ardeche-4': "« Tout près du Pont d'Arc, dans la grotte Chauvet, des humains de la Préhistoire ont peint des lions et des chevaux. Il y a 36 000 ans ! »",
+  'verdon-3': "« Lève la tête ! Par endroits, le canyon descend jusqu'à 700 mètres. C'est l'un des plus grands d'Europe. »",
+  'verdon-4': "« Ce lac, ce sont les hommes qui l'ont fait, avec un barrage, pour l'électricité. Avant, il y avait un village à cet endroit. »"
+};
+const T_VEIL = {
+  gardon: { scene: "La nuit tombe. {pet} allume la lanterne. La flamme grandit, et dedans... une moustache ! « Qui va là ? Encore vous ? Bon. Puisque personne ne dort, j'ai des questions. »",
+    good: "Dans la flamme, le garde se met au garde-à-vous et salue. « Bien répondu ! Je dormirai tranquille. »", bad: "« Hum ! On va revoir tout cela ensemble. De toute façon, je ne dors jamais. »", bye: "« Bonne nuit, et pas de bruit sous mes murs ! » La flamme redevient toute petite." },
+  ardeche: { scene: "La lampe clignote : bip, bip, bip. « Connexion établie ! C'est le Routeur. Je m'ennuyais un peu. On joue ? »",
+    good: "Le Routeur salue, et toutes ses lumières passent au vert. « Signal parfait, cinq barres sur cinq ! »", bad: "« Il reste un peu de friture sur la ligne. On renvoie ces paquets-là ? »", bye: "« Fin de transmission. Faites de beaux rêves ! » Bip. La lampe s'endort." },
+  verdon: { scene: "Trois lumières dans la nuit noire. Le garde, le Routeur et le marchand parlent tous en même temps. « Chacun son tour ! » dit {pet}.",
+    good: 'Le garde, le Routeur et le marchand saluent tous les trois. « Bravo ! » Pour une fois, ils sont d\'accord.', bad: '« Encore une petite question ! » disent les trois lumières. « Ou deux ! »', bye: "« Bonne nuit ! » « Bip ! » « Que les étoiles veillent sur vous. » Une à une, les trois lumières s'éteignent." }
+};
+/* À la veillée, les phrases d'encouragement sans pièce d'astrolabe ni levier */
+const T_VEIL_PRAISE = { G: ['« Juste ! »', '« Ma foi, bien répondu ! »', '« Hum. Exact. »', '« Instruite, en effet ! »'], L: ['« Bip ! Reçu. »', '« Paquet accepté ! »', '« Signal parfait. »'], V: ['« Très juste. »', '« Quel plaisir de parler avec vous ! »', '« Exactement ! »', '« Les étoiles sont avec vous. »'] };
+const SOUVENIR = { gardon: { name: 'Une pièce romaine', from: 'le Gardon' }, ardeche: { name: 'Un petit cheval peint sur une pierre', from: "l'Ardèche" }, verdon: { name: 'Un galet turquoise', from: 'le Verdon' } };

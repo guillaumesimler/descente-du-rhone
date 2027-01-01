@@ -155,6 +155,127 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
       ok(P.owned.length === 12, 'douze trésors'); await nav('#carte'); await nav('#journal'); await nav('#parents'); ok(JSON.stringify(G.profiles[PLAYERS[id].other] || null) === other, "l'autre profil a changé"); const rep = report(id); ok(!/\u2014|undefined|NaN/.test(rep) && rep.length > 300, 'bilan'); await nav('#carte');
     }
   });
+  /* ===== Les trois rivières ===== */
+  const NEWF = ['morning', 'flags', 'veilLog', 'asked', 'played'], arrived = id => { const P = fresh(id); openAll(P); P.morning = true; return P; };
+  const winTo = (P, last) => { for (const s of RSTEPS) { P.done[s.id] = { first: D(2).toISOString(), last: D(2).toISOString(), n: 1 }; if (s.id === last) break; } };
+  const playVeil = (P, r, right, day = D(2)) => { const s = startVeil(P, r, day); s.phase = 'ask'; for (let i = 0; i < 8; i++) { answerStop(P, s, i < right, day); if (s.phase === 'card') stopNext(P, s, day); } return s; };
+  await T('Anciennes sauvegardes : tout reste en place, les nouveaux champs ont leur valeur de départ', ok => {
+    for (const end of [false, true]) for (const id in PLAYERS) {
+      const disk = new FakeDisk(), g = loadGame(disk), P = openProfile(g, id, D(1), disk); play(P, '1', 1); play(P, '2', 0); playStop(P, 'G', 6); if (end) openAll(P); else { const r = startStage(P, '3', D(1)); answerStage(P, r, true, 2, D(1)); } P.galets = 321; P.owned = ['casque']; P.worn = { casque: true };
+      const old = copy(g); NEWF.forEach(f => delete old.profiles[id][f]); const d2 = new FakeDisk({ [KEY]: JSON.stringify(old) }), Q = loadGame(d2).profiles[id];
+      for (const k in old.profiles[id]) ok(JSON.stringify(Q[k]) === JSON.stringify(old.profiles[id][k]), id + ' : ' + k + ' a changé'); ok(Q.morning === false && !Q.flags.length && !Q.veilLog.length, 'valeurs de départ');
+      ok(riverOpen(Q, 'gardon') === end && !riverOpen(Q, 'ardeche'), 'Gardon ouvert ' + end); if (!end) ok(startStage(Q, '3', D(2)).i === 1, 'étape en pause');
+    }
+    ok(KEY === 'descente-rhone.v1' && STEPS.length === 10 && STAGE_IDS.length === 6, 'le Rhône a changé');
+  });
+  await T('Rivières : ordre d\'ouverture', ok => {
+    const P = fresh('elena'); ok(RSTEPS.every(s => !stepOpen(P, s.id)), 'ouverte avant l\'arrivée'); openAll(P);
+    RSTEPS.forEach((s, i) => { RSTEPS.forEach((x, j) => ok(stepOpen(P, x.id) === (j <= i), `${x.id} quand ${i} étapes sont faites`)); markDone(P, s.id, D(1)); });
+    ok(RIVER_IDS.every(r => riverDone(P, r)) && RSTEPS.map(s => s.type).join().startsWith('stage,stage,veil,stage,stage,stage'), 'ordre');
+  });
+  await T('Rivières : 12 questions, 4 de chaque, formes et étoiles, divisions exactes, 4 ratés au plus', ok => {
+    const form = { gardon: i => [['gate2'], ['verb'], ['gate6'], ['verb']][i - 1], ardeche: i => i % 2 ? ['gatetype'] : ['verbtype'], verdon: () => ['gatetype', 'verbtype', 'phrase'] }, stars = { gardon: [1, 2], ardeche: [2], verdon: [2, 3] };
+    const maths = { gardon: i => i < 3 ? 'mul,mul,mul,mul' : 'div,div,div,div', ardeche: () => 'gapd,gapd,gapm,gapm', verdon: () => 'div,gapd,gapm,mul' };
+    for (const id of RIVER_STAGE_IDS) for (let r = 0; r < 100; r++) {
+      const P = arrived('sarah'), R = riverOf(id).id, n = +id.slice(-1); if (r % 2) [...shuffle(FACT_KEYS).slice(0, 5), ...shuffle(DIV_KEYS).slice(0, 5), ...shuffle(VERB_KEYS).slice(0, 5), ...shuffle(WORDS).slice(0, 25).map(w => 'w:' + w.id), 'g:g01', 'g:g09', 'g:g20', 'g:g40', 'w:inconnu'].forEach(k => { P.miss[k] = 1 + Math.floor(Math.random() * 4); });
+      const qs = buildStage(P, id, D(1)), ks = qs.map(q => FORM_KIND(q.form)), gs = qs.filter((q, i) => ks[i] === 'g').map(q => q.form);
+      ok(qs.length === 12 && ['m', 'g', 's'].every(k => ks.filter(x => x === k).length === 4), id + ' : 4 de chaque'); ok(!ks.some((k, i) => i > 1 && k === ks[i - 1] && k === ks[i - 2]), id + ' : trois de suite'); ok(new Set(qs.map(q => q.key)).size === 12, id + ' : en double');
+      ok(qs.filter((q, i) => ks[i] === 'm').map(q => q.form).sort().join() === maths[R](n), id + ' : calcul'); ok(gs.every(f => form[R](n).includes(f)), id + ' : grammaire ' + gs); ok(qs.filter(q => q.form === 'word').every(q => stars[R].includes(wordById(q.key.slice(2)).s)), id + ' : étoiles');
+      if (R === 'verdon') ok(qs[11].form === 'phrase' && gs.filter(f => f === 'phrase').length === 1 && gs.includes('gatetype') && gs.includes('verbtype'), id + ' : la phrase en dernier, portes et verbes mêlés'); else ok(!gs.includes('phrase'), id + ' : phrase');
+      const back = qs.filter(q => q.back).length; ok(back <= 4 && (r % 2 ? back === 4 : back === 0), id + ' : ratés ' + back);
+      qs.forEach(q => { const x = view(q); ok(x.answer && x.right && !/undefined/.test(x.answer + x.right), q.key); if (q.key[0] === 'd') { const [c, d] = divParts(q.key); ok(c % d === 0, q.key + ' pas exacte'); } });
+    }
+  });
+  await T('Rivières : perdue au 5e, 4e, 3e chavirage ; astrolabe et trésors sans effet', ok => {
+    for (const id of RIVER_STAGE_IDS) { const f = { gardon: 4, ardeche: 3, verdon: 2 }[riverOf(id).id]; for (let m = 0; m <= 6; m++) { const P = arrived('elena'); P.pieces = 8; P.owned = GOODS.map(g => g.id); P.worn = { ailes: true }; const { r, out } = play(P, id, m); ok(out.won === (m <= f), `${id} avec ${m}`); if (!out.won) ok(r.falls === f + 1, id + ' perdue à ' + r.falls); ok(!!P.done[id] === out.won, id + ' faite'); } }
+  });
+  await T('Temps : les mêmes pour les deux filles sur les rivières, encore différents sur le Rhône', ok => {
+    const E = { id: 'elena' }, S = { id: 'sarah' }, all = ['mul', 'div', 'gapm', 'gapd', 'gate2', 'gate6', 'verb', 'gatetype', 'verbtype', 'word', 'phrase'];
+    for (const id of RIVER_STAGE_IDS) for (const q of buildStage(arrived('elena'), id, D(1))) ok(limitOf(q, E, id) > 0 && limitOf(q, E, id) === limitOf(q, S, id), id + ' ' + q.form);
+    const at = (r, l) => l.map(form => limitOf({ form }, S, r + '-1')).join(); ok(at('gardon', ['mul', 'gate2', 'verb', 'word']) === '8,15,15,30' && at('ardeche', ['gapm', 'gatetype', 'word']) === '7,30,30' && at('verdon', ['div', 'verbtype', 'word', 'phrase']) === '6,30,30,120', 'table'); ok(all.slice(0, 10).every(form => limitOf({ form }, E, '1') < limitOf({ form }, S, '1')), 'Rhône');
+  });
+  await T('Fiche : où elle doit être, une fois, sans la phrase ni la réponse montrée', ok => {
+    for (const id of RIVER_STAGE_IDS) for (let n = 0; n < 12; n++) { const P = arrived('elena'), r = startStage(P, id, D(1)), R = riverOf(id).id; let shown = 0, g = 0, firstG = -1;
+      while (!r.over) { const q = stageQ(r), isG = FORM_KIND(q.form) === 'g'; if (isG) { g++; if (firstG < 0) firstG = r.i; } const due = noteDue(r); ok(due === (isG && (R === 'gardon' || R === 'ardeche' && r.i === firstG)), id + ' question ' + r.i);
+        if (due) { shown++; const h = noteHTML(q), d = document.createElement('div'); d.innerHTML = h; const sent = q.key[0] === 'g' ? gateById(q.key.slice(2)).s : q.sent != null ? VSENT[q.sent].s : null; if (sent) sent.split('▢').map(x => x.trim()).filter(x => x.length > 9).forEach(x => ok(!d.textContent.includes(x), q.key + ' : la phrase est dans la fiche')); ok(!/class="hi"/.test(h), 'la personne est montrée'); ok(q.key[0] === 'v' ? d.querySelectorAll('tr').length === 6 : d.querySelectorAll('li').length === (q.form === 'gate2' ? 2 : 6), 'formes de la fiche'); r.noted = r.i; ok(!noteDue(r), 'deux fois la même fiche'); }
+        answerStage(P, r, true, 9, D(1)); }
+      ok(shown === { gardon: 4, ardeche: 1, verdon: 0 }[R], id + ' fiches ' + shown); }
+    const P = fresh('elena'), r = startStage(P, '1', D(1)); while (!r.over) { ok(!noteDue(r), 'fiche sur le Rhône'); answerStage(P, r, true, 9, D(1)); }
+  });
+  await T('La phrase : 20 phrases, 60 caractères au plus, aucune deux fois avant la fin, accents exigés', ok => {
+    const ph = PHRASES(), kb = new Set(KB.join('') + ' '); ok(ph.length === 20 && ph.every(g => g.say.length <= 60), 'nombre ' + ph.length);
+    ph.forEach(g => { const q = { key: 'g:' + g.id, form: 'phrase' }, plain = norm(g.say); ok(typedOk(q, g.say) && typedOk(q, plain) && typedOk(q, g.say.toUpperCase()), g.id + ' sans majuscule ni point'); [...plain].forEach(c => ok(kb.has(c), g.id + ' touche ' + c)); ok(phraseWords(q).filter(w => w.n).map(w => w.n).join(' ') === plain, g.id + ' mots');
+      const bare = plain.replace(/[éèê]/, 'e').replace('à', 'a'); if (bare !== plain) ok(!typedOk(q, bare), g.id + ' accent oublié accepté'); const t = plain.split(' '), k = t.length >> 1, w = wrongWords(q, t.map((x, i) => i === k ? 'zzz' : x).join(' ')); ok(w.length === 1 && norm(phraseWords(q)[w[0]].t) === t[k], g.id + ' mot marqué'); ok(phraseRollOk(q, w, t[k]) && !phraseRollOk(q, w, 'zzz'), g.id + ' esquimautage'); ok(wrongWords(q, '').length === t.length && wrongWords(q, plain + ' zzz').length === 1 && wrongWords(q, plain).length === 1, g.id + ' cas limites'); });
+    const P = arrived('elena'), seen = []; for (let i = 0; i < 20; i++) { const r = startStage(P, 'verdon-1', D(1)); seen.push(r.qs[11].key); while (!r.over) answerStage(P, r, true, 20, D(1)); finishStage(P, r, D(1)); } ok(new Set(seen).size === 20, 'phrases différentes sur 20 : ' + new Set(seen).size);
+  });
+  await T('Drapeau d\'or : sans aucun chavirage ; quitter garde les chavirages ; jamais perdu', ok => {
+    for (const id of RIVER_STAGE_IDS) { const P = arrived('elena'); ok(!play(P, id, 1).out.flag && !P.flags.length, id + ' à 1 chavirage'); ok(play(P, id, 0).out.flag && P.flags.includes(id), id); ok(!play(P, id, 0).out.flag && P.flags.length === 1, id + ' deux fois'); play(P, id, 9); ok(P.flags.includes(id), id + ' perdu'); }
+    const disk = new FakeDisk(), g = loadGame(disk), P = openProfile(g, 'elena', D(1), disk); openAll(P); let r = startStage(P, 'gardon-1', D(1)); answerStage(P, r, false, 1, D(1)); rolled(P, r); saveGame(g, disk); const Q = loadGame(disk).profiles.elena; r = startStage(Q, 'gardon-1', D(2)); ok(r.falls === 1 && r.i === 1, 'quitter efface'); while (!r.over) answerStage(Q, r, true, 9, D(2)); ok(!finishStage(Q, r, D(2)).flag, 'drapeau après un chavirage');
+    play(P, '1', 0); ok(!P.flags.some(f => STAGE_IDS.includes(f)), 'drapeau sur le Rhône');
+  });
+  await T('Veillées : banques et nombres, ratées d\'abord (4 au plus), jamais demandées ensuite, réponse et phrase de l\'hôte', async ok => {
+    const count = s => s.qs.reduce((o, q) => { const b = bankOf(q.id); o[b] = (o[b] || 0) + 1; return o; }, {});
+    for (let n = 0; n < 60; n++) for (const r of RIVER_IDS) {
+      const P = arrived('sarah'), want = RIVERS[r].veil; let s = startVeil(P, r, D(2)); ok(s.qs.length === 8 && new Set(s.qs.map(q => q.id)).size === 8 && Object.entries(want).every(([b, k]) => count(s)[b] === k), r + ' : nombres'); s.qs.forEach(q => { const x = bankQ(q.id); ok(q.o.length === 4 && q.o.includes(x.a), q.id); });
+      if (r !== 'verdon') { const B = BANK[Object.keys(want)[0]], L = {}; s.qs.forEach(q => { const l = bankQ(q.id).lesson; L[l] = (L[l] || 0) + 1; }); ok(Object.entries(B.draw).every(([l, k]) => L[l] === k), r + ' : tirage des leçons'); }
+      const Q = arrived('sarah'), all = Object.keys(want).flatMap(b => BANK[b].questions.map(q => q.id)), miss = shuffle(all).slice(0, n % 8); Q.stopLog.push({ d: D(1).toISOString(), id: 'G', right: 0, n: 8, missed: miss }); miss.forEach(q => { Q.asked[q] = 1; }); s = startVeil(Q, r, D(2)); const back = s.qs.filter(q => miss.includes(q.id)).length; ok(back <= 4, r + ' : plus de 4 ratées'); if (r !== 'verdon') { ok(back === Math.min(4, miss.length), r + ' : ratées ' + back); ok(s.qs.slice(0, back).every(q => miss.includes(q.id)), r + ' : ratées pas en premier'); }
+      const A = arrived('elena'); shuffle(all).slice(0, 10).forEach(q => { A.asked[q] = 1; }); s = startVeil(A, r, D(2)); ok(s.qs.every(q => !A.asked[q.id]), r + ' : déjà demandée avant une nouvelle');
+    }
+    { const P = fresh('elena'); playStop(P, 'G', 8); const ids = P.stopLog[0].asked; P.asked = {}; openAll(P); ok(startVeil(P, 'gardon', D(2)).qs.every(q => !ids.includes(q.id)), 'ancienne sauvegarde : question du Rhône redonnée avant une nouvelle'); }
+    for (const r of RIVER_IDS) for (let k = 0; k <= 8; k++) { const P = arrived('elena'); winTo(P, r + '-2'); const g0 = P.galets, s = playVeil(P, r, k), m = RIVERS[r].mult; ok(P.galets - g0 === (2 * k + (k >= 6 ? 10 : 0)) * m, `${r} ${k} : galets`); ok(s.queue.length === 8 - k && (k === 8 || !finishStop(P, s, D(2))), 'reprise'); const g1 = P.galets; while (s.queue.length) answerDetour(s, true); ok(P.galets === g1 && finishStop(P, s, D(2)) && stepOpen(P, r + '-3'), `${r} ${k} : l'étape 3 reste fermée`); const g2 = P.galets, s2 = playVeil(P, r, 8); ok(P.galets - g2 === (16 + (k >= 6 ? 0 : 10)) * m, r + ' : prime deux fois'); ok(!P.flags.length && !P.falls && P.pieces === 0, 'chavirage ou drapeau à la veillée'); }
+    { const P = arrived('elena'), s = startVeil(P, 'gardon', D(2)), l = bankQ(s.qs[0].id).lesson; P.lieu[l] = 1; s.phase = 'ask'; answerStop(P, s, false, D(2)); ok(s.phase === 'card' && s.lieu === 1, 'phrase déjà lue avant la nouvelle'); ok(s.i === 0, 'question passée'); }
+    { const txt = await (await fetch('contenu.json' + v)).arrayBuffer(), h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(new TextDecoder().decode(txt).replace(/\r\n/g, '\n'))))].map(x => x.toString(16).padStart(2, '0')).join(''); ok(h === 'c3b1455a2e3fc7c6c24d8799e8b631a4f5153de32ffced2472546da3ddc1b93f', 'contenu.json a changé : ' + h); }
+  });
+  await T('Trésors des rivières : prix, rivière ouverte, exploit, toutes les paires se dessinent', ok => {
+    ok(RIVER_SHOP.map(g => g.price).join() === '120,240,240,400,400,800' && GOODS.length === 18 && new Set(GOODS.map(g => g.id)).size === 18, 'liste'); ok(SHOP.map(g => g.id + g.price).join() === 'pagaie30,casque50,drapeau70,gilet90,lanterne120,compagnon160,peinture220,cape280,sillage350,pagaie2400,proue500,kayak650', 'les douze premiers');
+    const P = fresh('elena'); P.galets = 9999; RIVER_SHOP.forEach(g => ok(!canBuy(P, g.id), g.id + ' avant l\'arrivée')); openAll(P); const can = () => RIVER_SHOP.filter(g => canBuy(P, g.id)).map(g => g.id).join();
+    ok(can() === 'ombrelle', 'Gardon ouvert : ' + can()); winTo(P, 'gardon-3'); ok(can() === 'ombrelle', 'trois étapes'); winTo(P, 'gardon-4'); ok(can() === 'ombrelle,laurier,guirlande', 'Ardèche ouverte : ' + can()); P.flags = ['gardon-1']; ok(can().includes('grotte'), 'un drapeau'); winTo(P, 'ardeche-4'); P.flags = ['gardon-1', 'gardon-2', 'ardeche-1']; ok(can().includes('suiveur') && !can().includes('ailes'), 'trois drapeaux'); P.flags.push('verdon-1'); ok(can().includes('ailes'), 'quatre drapeaux'); P.galets = 799; ok(!canBuy(P, 'ailes'), 'à 799'); P.galets = 800; ok(buy(P, 'ailes') && P.galets === 0, 'à 800');
+    { const Q = fresh('sarah'); openAll(Q); Q.flags = ['gardon-1']; Q.galets = 999; ok(!canBuy(Q, 'grotte'), 'un drapeau, mais Ardèche fermée'); }
+    for (const id in PLAYERS) for (const a of GOODS) for (const b of GOODS) { if (a === b) continue; const Q = fresh(id); Q.owned = GOODS.map(g => g.id); wear(Q, a.id, true); wear(Q, b.id, true); const clash = (CLASH[b.id] || []).includes(a.id), s = kayaker(Q, id); ok(!!Q.worn[a.id] === !clash && Q.worn[b.id] && (CLASH[a.id] || []).includes(b.id) === clash, a.id + ' et ' + b.id); ok(s.includes('l-' + b.id) && (clash || s.includes('l-' + a.id)) && !/undefined|NaN/.test(s), `${id} : ${a.id} et ${b.id}`); ok(!new DOMParser().parseFromString(s, 'image/svg+xml').querySelector('parsererror'), 'svg ' + a.id + b.id); }
+    ok(CLASH.casque.includes('laurier') && CLASH.laurier.includes('casque'), 'couronne et casque');
+  });
+  await T('Galets des rivières : × 1, × 2, × 3, prime du jour, moitié si perdue, rien en pause, la phrase', ok => {
+    for (const [r, m] of [['gardon', 1], ['ardeche', 2], ['verdon', 3]]) { const P = arrived('elena'), id = r + '-1', base = r === 'verdon' ? 27 : 24; let { out } = play(P, id, 0); ok(out.pot === base * m && out.bonus === 15 * m && P.galets === (base + 15) * m, r + ' : ' + out.banked); out = play(P, id, 0).out; ok(out.bonus === 0, r + ' prime deux fois'); ok(play(P, id, 0, D(3)).out.bonus === 15 * m, r + ' lendemain'); out = play(P, id, 0, D(3), .5).out; ok(out.pot === base * m + 8, r + ' : élan multiplié ou en grammaire, ' + out.pot);
+      const g0 = P.galets, x = startStage(P, id, D(4)); for (let i = 0; i < 5; i++) answerStage(P, x, true, 29, D(4)); ok(P.galets === g0, r + ' payé en pause'); const pot = x.pot; while (!x.over) { answerStage(P, x, false, 1, D(4)); rolled(P, x); } finishStage(P, x, D(4)); ok(P.galets === g0 + Math.floor(pot / 2), r + ' moitié'); }
+    const P = arrived('elena'), r = startStage(P, 'verdon-1', D(1)); while (r.i < 11) answerStage(P, r, true, 20, D(1)); ok(answerStage(P, r, true, 1, D(1)).pay === 15, 'la phrase paie 5 × 3'); ok(P.stats['verdon:p'].n === 1 && P.stats['verdon:g'].n === 3 && !P.stats.g, 'chiffres mêlés au Rhône');
+  });
+  await T('Simulation des rivières : à 3 points près', ok => { const W = { .6: [.44, .23, .08], .7: [.72, .49, .25], .8: [.93, .79, .56], .9: [1, .97, .89] }; for (const a in W) RIVER_IDS.forEach((r, i) => { const s = simulate(+a, 12000, 0, r + '-1'); ok(Math.abs(s - W[a][i]) <= .03, `${r} à ${a} : ${s.toFixed(3)} au lieu de ${W[a][i]}`); }); });
+  await T('Temps de jeu : par jour et par fille, page visible et touchée', ok => { const P = fresh('elena'); notePlay(P, 5, D(1)); notePlay(P, 5.5, D(1)); notePlay(P, 3, D(2)); ok(P.played['2027-01-01'] === 10.5 && P.played['2027-01-02'] === 3, 'somme'); ok(playsNow(true, 59) && playsNow(true, 60) && !playsNow(true, 61) && !playsNow(false, 1), 'quand'); });
+
+  async function riverStage(id, misses, start, lastWrong) {
+    if (start) await click(start); let m = misses, notes = 0;
+    const put = (a, ui) => { if (ui === 'pad') { [...a].slice(0, 3).forEach(c => [...app.querySelectorAll('.key')].find(b => b.textContent === c).click()); app.querySelector('.key.ok').click(); } else if (ui === 'type') type(norm(a)); else app.querySelectorAll('.opt')[U.opts.indexOf(a)].click(); };
+    const bad = () => U.view.ui === 'pad' ? '1' + U.view.answer : U.view.ui === 'type' ? 'zzz' : U.opts.find(o => o !== U.view.answer);
+    for (let guard = 0; guard < 90; guard++) {
+      if (!await step(900, () => U.end || !U.locked || app.querySelector('.note-card .btn:not(:disabled)'))) throw new Error(id + ' bloquée'); if (U.end) break; look();
+      if (app.querySelector('.note-card')) { notes++; if (app.querySelector('#clock') || U.clock) throw new Error('chrono pendant la fiche'); if (app.querySelector('.sentence')) throw new Error('phrase pendant la fiche'); await click("J'ai lu"); continue; }
+      const i = U.run.i, miss = m > 0 || lastWrong && U.q.form === 'phrase'; if (miss) { m--; put(bad(), U.view.ui); look(); if (U.end) { await click('Rentrer au bivouac'); break; } if (U.q.form === 'phrase' && !app.querySelector('mark')) throw new Error('mots pas marqués'); await click('Je me redresse !'); if (U.q.form === 'phrase') { put(bad(), 'type'); look(); await click('Je me redresse !'); } }
+      put(U.view.answer, U.view.ui); look(); if (!await step(900, () => U.end || U.run.i !== i || app.className === 'page-stage')) throw new Error('question bloquée ' + U.q.key + ' ' + U.q.form);
+    }
+    if (!await step(900, () => app.className === 'page-stage')) throw new Error("pas d'écran de fin"); look(); return notes;
+  }
+  await T('Les trois rivières pour chaque fille, à travers l\'écran', async ok => {
+    for (const id in PLAYERS) {
+      await nav('#'); await click(PLAYERS[id].name); const other = JSON.stringify(G.profiles[PLAYERS[id].other]); me().galets = 0; me().morning = false;
+      await nav('#ponton'); ok(app.querySelectorAll('.good').length === 12, 'nouveaux trésors avant le matin'); await nav('#carte'); ok(/pain grillé/.test(app.textContent), 'scène du matin'); await click('Oui, on y va'); ok(app.querySelectorAll('.river').length === 3 && me().morning, 'la carte de Grand-Père'); await nav('#carte'); ok(!/pain grillé/.test(app.textContent), 'le matin deux fois');
+      await nav('#rhone'); ok(app.querySelectorAll('.river').length === 0 && /La carte de Grand-Père/.test(app.textContent), 'retour au Rhône'); await nav('#rivieres'); await nav('#etape/ardeche-1'); ok(app.querySelectorAll('.river').length === 3, 'Ardèche ouverte trop tôt'); await nav('#veillee/gardon-v'); ok(app.querySelectorAll('.river').length === 3, 'veillée ouverte trop tôt');
+      await nav('#ponton'); ok(app.querySelectorAll('.good').length === 18 && app.querySelectorAll('.good.locked').length === 5, 'boutique du matin');
+      for (const s of RSTEPS) {
+        await nav(stepHash(s.id)); const R = riverOf(s.id);
+        if (s.type === 'veil') {
+          const k = s.river === 'gardon' ? 5 : 7; await uiStop(k); ok(!me().done[s.id] && U.st.queue.length === 8 - k, 'reprise ' + s.id); await click('Reprendre les questions'); await nav('#carte'); G = loadGame(); await nav(stepHash(s.id)); ok(U.st.phase === 'detour', 'reprise perdue'); await detour(); await click('Bonne nuit'); ok(me().done[s.id] && stepOpen(me(), s.river + '-3'), s.id + ' ne finit pas'); continue;
+        }
+        ok(/Drapeau d'or/.test(app.textContent), 'but du drapeau ' + s.id);
+        if (s.id === 'gardon-1') { await riverStage(s.id, 5, "C'est parti !"); ok(!me().done[s.id] && /bivouac/.test(app.textContent), 'étape perdue'); await click('Encore une fois'); ok(app.className === 'page-game', 'encore une fois'); await riverStage(s.id, 0); ok(me().flags.includes(s.id) && /un drapeau d'or/.test(app.textContent), 'drapeau gagné'); await click('Encore une fois'); ok(app.className === 'page-game' && me().runs[s.id].i === 0, 'encore une fois après une victoire'); await nav('#carte'); delete me().runs[s.id]; continue; }
+        const n = await riverStage(s.id, s.river === 'ardeche' ? 0 : 1, "C'est parti !", s.id === 'verdon-2'); ok(n === { gardon: 4, ardeche: 1, verdon: 0 }[s.river], s.id + ' : fiches vues ' + n);
+        ok(me().done[s.id], s.id + ' pas gagnée'); ok(!!T_TALE[s.id] === /Grand-Père raconte/.test(app.textContent), 'histoire ' + s.id); if (s.id.endsWith('-4')) ok(app.textContent.includes(SOUVENIR[s.river].name), 'souvenir ' + s.river);
+      }
+      await click('Regarder au loin'); ok(/On recommence demain/.test(app.textContent) && !app.textContent.includes(PLAYERS[PLAYERS[id].other].name), 'finale'); await click('Ouvrir mon journal'); ok(/Un galet turquoise/.test(app.textContent) && !/%|\/ 8|perdue/.test(app.textContent), 'journal des rivières'); ok(riverFlags(me(), 'ardeche') === 4 && /Le grand drapeau/.test(app.textContent), 'grand drapeau'); await nav('#journal'); await nav('#rivieres'); ok(app.querySelectorAll('.gflag').length === 7, 'drapeaux sur la carte ' + app.querySelectorAll('.gflag').length);
+      me().galets = 3000; await nav('#ponton'); for (const g of RIVER_SHOP) { app.querySelector(`[data-id="${g.id}"] .buy`).click(); look(); await click('Oui !'); await click('Superbe !'); } ok(me().owned.length === 18, 'dix-huit trésors'); await nav('#journal'); notePlay(me(), 125, D(1)); await nav('#parents'); ok(/Le Verdon, la phrase de Grand-Père/.test(app.textContent) && /2 min/.test(app.textContent), 'espace parents');
+      const rep = report(id); ok(/L'Ardèche, la veillée : 7\/8/.test(rep) && /drapeau d'or/.test(rep) && /Temps de jeu/.test(rep) && /Le Gardon, calcul/.test(rep) && !/\u2014|undefined|NaN/.test(rep), 'bilan'); ok(JSON.stringify(G.profiles[PLAYERS[id].other]) === other, "l'autre profil a changé"); await nav('#carte');
+    }
+    ok(!/\u2014|undefined/.test(JSON.stringify([T_MORNING, T_FINALE, T_TALE, T_VEIL, T_VEIL_PRAISE, SOUVENIR, RIVERS, RIVER_SHOP, NOTE_GATE])), 'tiret long dans les textes');
+  });
   await T('Pirouette : octet pour octet la même, et une seule clé écrite', ok => { ok(TEST_DISK.m['pirouette.v1'] === pv, 'pirouette.v1 a changé'); ok(TEST_DISK.writes.length > 50 && TEST_DISK.writes.every(k => k === KEY), 'autre clé écrite'); });
   await T('Textes : aucun tiret long, aucun trou', ok => { ok(!dash.size, 'tiret long : ' + [...dash]); ok(!texts.length, texts.join(' ; ')); ok(!/\u2014/.test(JSON.stringify([raw, MOTS, VERBS, VSENT, T_STAGE, T_STOP, T_INTRO, T_END, T_BRAVO, T_PLOUF, T_LOST, SHOP, STEPS])), 'dans les données'); ok(['page-who', 'page-story', 'page-map', 'page-stage', 'page-game', 'page-shop', 'page-journal', 'page-parents'].every(p => seen.has(p)), 'écrans vus : ' + [...seen]); });
   await T('Aucune erreur JavaScript', ok => ok(!errors.length, errors.join(' ; ')));

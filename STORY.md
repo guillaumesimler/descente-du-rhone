@@ -20,7 +20,34 @@ Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-P�
 | 6 | Valence, Bollène | la grande écluse, le Drac de Mondragon |
 | A | Bollène, Uchaux | l'arrivée, puis le journal de voyage |
 
-## Les étapes de rivière
+## Les trois rivières
+
+Le lendemain de l'arrivée, à la première ouverture de la carte, une scène à Uchaux : Grand-Père déplie une vieille carte. Elle devient l'accueil, avec un bouton vers la carte du Rhône.
+
+| | Le Gardon, « la bleue » | L'Ardèche, « la rouge » | Le Verdon, « la noire » |
+|---|---|---|---|
+| S'ouvre après | l'arrivée | les 4 étapes du Gardon | les 4 étapes de l'Ardèche |
+| Chavirages permis | 4 | 3 | 2 |
+| Calcul | tables (1, 2), divisions exactes (3, 4) | à trou | les quatre formes |
+| Grammaire | au choix : portes (1, 3), verbes (2, 4) | écrite : portes (1, 3), verbes (2, 4) | écrite, mêlée, puis la phrase de Grand-Père |
+| Orthographe | ★ et ★★ | ★★ | ★★ et ★★★ |
+| Fiche de Grand-Père | avant chaque question de grammaire | avant la première de l'étape | aucune |
+| Galets, base et primes | × 1 | × 2 | × 3 |
+| Temps : calcul, grammaire, orthographe | 8, 15, 30 s | 7, 30, 30 s | 6, 30, 30 s ; la phrase 120 s |
+| Ce qui poursuit le mono-kayak | la gardonnade | les rapides | la brume |
+| Veillée | le garde, 8 questions | le Routeur, 8 questions | les trois hôtes, 3 + 3 + 2 |
+| Souvenir, jamais en vente | une pièce romaine | un cheval peint sur une pierre | un galet turquoise |
+
+- Tous ces nombres sont dans `RIVERS` (`jeu.js`), les mêmes pour les deux filles. Le reste marche comme sur le Rhône, avec 4 ratés au plus par étape au lieu de 3.
+- Une rivière ouverte se rejoue quand elle veut. Elle choisit son niveau : le jeu ne le change jamais tout seul.
+- **La fiche** montre la règle sans chrono, une fois par question, jamais la phrase ni la personne demandée. « J'ai lu » répond après 2 secondes.
+- **La phrase de Grand-Père** : une phrase des portes de 60 caractères au plus, dictée en entier. Majuscules et ponctuation ne comptent pas, les accents oui. À l'esquimautage, elle ne réécrit que les mots faux. Elle paie 5 fois le facteur.
+- **Le drapeau d'or** : une étape gagnée sans un seul chavirage. Jamais perdu. Quatre sur une rivière plantent le grand drapeau. Quitter n'efface pas un chavirage.
+- **La veillée**, entre les étapes 2 et 3 : 8 questions de `contenu.json`, 20 secondes chacune. D'abord celles qu'elle a ratées et pas réussies depuis (4 au plus), puis les jamais demandées, puis les autres. Personne n'est renvoyé : l'étape 3 s'ouvre toujours, après la reprise des ratées. Paie 2 par bonne réponse et 10 dès 6 sur 8, fois le facteur, la prime une fois par jour.
+- Grand-Père raconte après certaines étapes. Ce n'est jamais une question.
+- Six trésors de plus par fille, en vente quand leur rivière est ouverte. La couronne et le casque vont sur la même tête, l'animal de la grotte remplace la peinture de coque.
+
+## Les étapes de rivière (le Rhône)
 
 - Toujours 12 questions : 4 de calcul, 4 de grammaire, 4 d'orthographe, jamais trois du même genre de suite.
 - Temps : calcul 8 s, grammaire au choix 12 s, grammaire écrite 25 s, orthographe 25 s. Pour Sarah : 15 s au lieu de 8 et 12, 30 s au lieu de 25.
@@ -51,7 +78,7 @@ Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-P�
 - Calcul 1, grammaire 2, orthographe 3, élan +1. Une question de détour ou d'esquimautage ne rapporte rien ; un ancien raté qui revient dans une étape rapporte comme une question normale.
 - Étape gagnée : tout, plus 15 une fois par jour et par étape. Étape perdue : la moitié. En pause : rien n'est versé, rien n'est perdu.
 - Arrêt : 2 par bonne réponse, plus 10 dès 6 sur 8, une fois par jour et par arrêt.
-- Douze trésors par fille. Ils changent seulement l'apparence. Trois demandent aussi un exploit.
+- Douze trésors par fille, et six de plus avec les rivières. Ils changent seulement l'apparence. Certains demandent aussi un exploit.
 
 ## La sauvegarde
 
@@ -59,6 +86,8 @@ Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-P�
 - Tous les jeux de `guillaumesimler.github.io` partagent ce `localStorage`. **Ne jamais écrire dans une autre clé, ne jamais appeler `localStorage.clear()`.**
 - `pirouette.v1` est lue une seule fois, à la création du profil d'Elena, pour reprendre sa liste de ratés. Elle n'est jamais modifiée.
 - Chaque nouveau champ d'un profil reçoit une valeur par défaut dans `PROFILE` (`jeu.js`), pour que les anciennes parties s'ouvrent encore.
+
+- Le temps de jeu est noté par jour (`played`, en secondes), page visible et touchée depuis moins de 60 secondes. Il ne se voit que dans l'espace parents et le bilan.
 
 ## Ce qui ne change jamais
 

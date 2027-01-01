@@ -27,7 +27,8 @@ const PLAYERS = {
 const PROFILE = {
   created: null, seenIntro: false, done: {}, runs: {}, stops: {}, galets: 0, earned: 0, owned: [], worn: {}, buys: [],
   miss: {}, okDays: {}, bags: {}, recent: [], stageLog: [], stopLog: [], best: {}, bonus: {}, pieces: 0,
-  paddles: [], rolls: 0, falls: 0, known: [], stats: {}, lieu: {}
+  paddles: [], rolls: 0, falls: 0, known: [], stats: {}, lieu: {},
+  morning: false, flags: [], veilLog: [], asked: {}, played: {}
 };
 const copy = o => JSON.parse(JSON.stringify(o));
 const fits = (v, d) => Array.isArray(d) ? Array.isArray(v) : d && typeof d === 'object' ? v && typeof v === 'object' && !Array.isArray(v) : true;
@@ -104,16 +105,45 @@ const STEPS = [
   { id: 'A', type: 'end', name: 'Arrivée', sub: 'chez Grand-Père et Grand-Mère' }
 ];
 const STAGE_IDS = ['1', '2', '3', '4', '5', '6'], STOP_IDS = ['G', 'L', 'V'];
-const stepById = id => STEPS.find(s => s.id === id);
-const stepOpen = (P, id) => { const i = STEPS.findIndex(s => s.id === id); return i === 0 || (i > 0 && !!P.done[STEPS[i - 1].id]); };
+const stepById = id => STEPS.find(s => s.id === id) || RSTEPS.find(s => s.id === id);
+const stepOpen = (P, id) => { if (riverOf(id)) return riverStepOpen(P, id); const i = STEPS.findIndex(s => s.id === id); return i === 0 || (i > 0 && !!P.done[STEPS[i - 1].id]); };
 const nextStep = P => STEPS.find(s => !P.done[s.id]) || null;
 function markDone(P, id, now) { const d = P.done[id]; if (d) { d.last = now.toISOString(); d.n++; } else P.done[id] = { first: now.toISOString(), last: now.toISOString(), n: 1 }; }
+
+/* ---------- Les trois rivières, après l'arrivée à Uchaux ----------
+   Tous les nombres sont ici. falls : chavirages permis ; mult : galets ; limit : secondes, les mêmes pour les deux filles
+   (m calcul, gc grammaire au choix, gt grammaire écrite, s orthographe, ph la phrase de Grand-Père) ;
+   note : la fiche de Grand-Père avant chaque question de grammaire ('all'), la première de l'étape ('first') ou jamais ;
+   veil : les questions de la veillée, par ville. */
+const RIVERS = {
+  gardon: { id: 'gardon', name: 'Le Gardon', color: 'bleue', on: 'sur le Gardon', falls: 4, mult: 1, note: 'all', limit: { m: 8, gc: 15, s: 30 }, veil: { geneve: 8 },
+    stages: ['Les gorges du Gardon', 'La garrigue', 'Sous le Pont du Gard', "Jusqu'à Remoulins"] },
+  ardeche: { id: 'ardeche', name: "L'Ardèche", color: 'rouge', on: "sur l'Ardèche", falls: 3, mult: 2, note: 'first', limit: { m: 7, gt: 30, s: 30 }, veil: { lyon: 8 },
+    stages: ["Vallon-Pont-d'Arc", "Sous le Pont d'Arc", 'Les grands méandres', "Jusqu'à Saint-Martin"] },
+  verdon: { id: 'verdon', name: 'Le Verdon', color: 'noire', on: 'sur le Verdon', falls: 2, mult: 3, note: null, limit: { m: 6, gt: 30, s: 30, ph: 120 }, veil: { geneve: 3, lyon: 3, valence: 2 },
+    stages: ['Castellane', 'Le Couloir Samson', 'Le grand canyon', "Jusqu'au lac de Sainte-Croix"] }
+};
+const RIVER_IDS = Object.keys(RIVERS), riverOf = id => RIVERS[String(id).split('-')[0]] || null;
+const RSTEPS = RIVER_IDS.flatMap(r => {
+  const R = RIVERS[r], l = R.stages.map((name, i) => ({ id: `${r}-${i + 1}`, type: 'stage', river: r, name, sub: R.on }));
+  l.splice(2, 0, { id: r + '-v', type: 'veil', river: r, name: 'La veillée', sub: "au bord de l'eau" });
+  return l;
+});
+const RIVER_STAGE_IDS = RSTEPS.filter(s => s.type === 'stage').map(s => s.id), VEIL_IDS = RIVER_IDS.map(r => r + '-v');
+const riverSteps = r => RSTEPS.filter(s => s.river === r), riverStages = r => riverSteps(r).filter(s => s.type === 'stage').map(s => s.id);
+const riverWins = (P, r) => riverStages(r).filter(s => P.done[s]).length, riverDone = (P, r) => riverWins(P, r) === 4;
+const riverOpen = (P, r) => { const i = RIVER_IDS.indexOf(r); return i === 0 ? !!P.done.A : riverDone(P, RIVER_IDS[i - 1]); };
+const riverStepOpen = (P, id) => { const r = riverOf(id).id, l = riverSteps(r), i = l.findIndex(s => s.id === id); return i >= 0 && riverOpen(P, r) && (i === 0 || !!P.done[l[i - 1].id]); };
+const nextRiverStep = P => RSTEPS.find(s => !P.done[s.id]) || null;
+const riverFlags = (P, r) => riverStages(r).filter(s => P.flags.includes(s)).length;
+const multOf = id => { const R = riverOf(id); return R ? R.mult : 1; };
 
 /* ---------- Les étapes de rivière : règles fixées par la spec § 4, ne pas les régler ---------- */
 const N_Q = 12, MAX_FALLS = 3, N_MISSES = 3;
 const LIMIT = { m: 8, gc: 12, gt: 25, s: 25 };         // secondes
 const LIMIT_FOR = { sarah: { m: 15, gc: 15, gt: 30, s: 30 } };   // temps propres à un profil
 const PAY = { m: 1, g: 2, s: 3 }, ELAN = 1, STAGE_BONUS = 15, STOP_PAY = 2, STOP_BONUS = 10;
+const PHRASE_PAY = 5, N_MISSES_RIVER = 4, PHRASE_MAX = 60;
 const PADDLE_ELANS = 6, PASS = 6, STOP_N = 8, STOP_LIMIT = 20;
 /* m : les quatre formes de calcul ; g : la forme de grammaire ; stars : les mots ; fresh : mots nouveaux au moins */
 const STAGES = {
@@ -124,12 +154,19 @@ const STAGES = {
   5: { m: ['gapm', 'gapm', 'gapd', 'gapd'], g: 'gatetype', stars: [2, 3], fresh: 2 },
   6: { m: ['mul', 'div', 'gapm', 'gapd'], g: 'verbtype', stars: [2, 3], fresh: 2 }
 };
+/* Les rivières : mixed = portes et verbes mêlés, et la phrase de Grand-Père en dernier */
+RIVER_STAGE_IDS.forEach(id => {
+  const r = riverOf(id).id, i = +id.slice(-1), four = f => [f, f, f, f];
+  STAGES[id] = r === 'gardon' ? { m: four(i < 3 ? 'mul' : 'div'), g: ['gate2', 'verb', 'gate6', 'verb'][i - 1], stars: [1, 2], fresh: 0 }
+    : r === 'ardeche' ? { m: ['gapm', 'gapm', 'gapd', 'gapd'], g: i % 2 ? 'gatetype' : 'verbtype', stars: [2], fresh: 0 }
+      : { m: ['mul', 'div', 'gapm', 'gapd'], mixed: true, stars: [2, 3], fresh: 0 };
+});
 const FORM_KIND = f => ['mul', 'div', 'gapm', 'gapd'].includes(f) ? 'm' : f === 'word' ? 's' : 'g';
-const limitOf = (q, P) => { const L = (P && LIMIT_FOR[P.id]) || LIMIT; return q.form === 'word' ? L.s : FORM_KIND(q.form) === 'm' ? L.m : q.form.endsWith('type') ? L.gt : L.gc; };
-const FORM_TAKES = { mul: 'f', div: 'd', gapm: 'fd', gapd: 'd', gate2: 'g', gate6: 'g', gatetype: 'g', verb: 'v', verbtype: 'v', word: 'w' };
+const limitOf = (q, P, id) => { const R = riverOf(id), L = R ? R.limit : (P && LIMIT_FOR[P.id]) || LIMIT; return q.form === 'phrase' ? L.ph : q.form === 'word' ? L.s : FORM_KIND(q.form) === 'm' ? L.m : q.form.endsWith('type') ? L.gt : L.gc; };
+const FORM_TAKES = { mul: 'f', div: 'd', gapm: 'fd', gapd: 'd', gate2: 'g', gate6: 'g', gatetype: 'g', verb: 'v', verbtype: 'v', word: 'w', phrase: '' };
 /* L'astrolabe complet donne un chavirage de plus à l'étape 6 : seul effet, à chaque essai. Aucun trésor de la boutique n'entre ici. */
 const astrolabe = P => P.pieces >= PASS;
-const maxFalls = (P, id) => MAX_FALLS + (id === '6' && astrolabe(P) ? 1 : 0);
+const maxFalls = (P, id) => riverOf(id) ? riverOf(id).falls : MAX_FALLS + (id === '6' && astrolabe(P) ? 1 : 0);
 
 /* ---------- Tirage sans répétition, par profil (d'après peek et noteSeen de Pirouette) ---------- */
 function peek(P, name, all, n, exclude) {
@@ -165,17 +202,21 @@ function missFits(id, k) {
   const S = STAGES[id], t = k[0];
   if (!validKey(k)) return false;
   if (t === 'w') return S.stars.includes(wordById(k.slice(2)).s);
-  return t === 'g' || t === 'v' ? FORM_TAKES[S.g] === t : S.m.some(f => FORM_TAKES[f].includes(t));
+  return t === 'g' || t === 'v' ? S.mixed || FORM_TAKES[S.g] === t : S.m.some(f => FORM_TAKES[f].includes(t));
 }
 
 /* ---------- Les 12 questions d'une étape ---------- */
 function buildStage(P, id, now = new Date()) {
   const S = STAGES[id], day = isoDay(now), used = new Set(), by = { m: [], g: [], s: [] };
   const free = shuffle(S.m);                      // les formes de calcul encore libres
+  const gfree = S.mixed ? ['gatetype', 'verbtype', pick(['gatetype', 'verbtype'])] : [S.g, S.g, S.g, S.g];   // celles de grammaire
   const use = (kind, q) => { family(q.key).forEach(k => used.add(k)); by[kind].push(q); };
-  // 1. jusqu'à trois de ses ratés : d'abord ceux qu'elle n'a pas encore réussis aujourd'hui, les plus ratés en tête
+  // 0. la phrase de Grand-Père : aucune deux fois avant d'avoir joué toutes les autres
+  let phrase = null;
+  if (S.mixed) { phrase = { key: 'g:' + peek(P, 'ph', PHRASES().map(g => 'ph:' + g.id), 1, used)[0].slice(3), form: 'phrase' }; used.add(phrase.key); }
+  // 1. jusqu'à trois de ses ratés (quatre sur les rivières) : d'abord ceux qu'elle n'a pas encore réussis aujourd'hui, les plus ratés en tête
   const okToday = k => (P.okDays[k] || []).includes(day) ? 1 : 0;
-  let left = N_MISSES;
+  let left = riverOf(id) ? N_MISSES_RIVER : N_MISSES;
   for (const k of shuffle(Object.keys(P.miss).filter(k => missFits(id, k))).sort((a, b) => okToday(a) - okToday(b) || P.miss[b] - P.miss[a])) {
     if (!left) break;
     if (used.has(k)) continue;
@@ -186,21 +227,23 @@ function buildStage(P, id, now = new Date()) {
     } else if (t === 'w') {
       if (by.s.filter(q => !NEW_IDS.has(q.key.slice(2))).length >= 4 - S.fresh && !NEW_IDS.has(k.slice(2)) || by.s.length >= 4) continue;
       use('s', { key: k, form: 'word', back: true });
-    } else { if (by.g.length >= 4) continue; use('g', { key: k, form: S.g, back: true }); }
+    } else { const i = gfree.findIndex(f => FORM_TAKES[f] === t); if (i < 0) continue; use('g', { key: k, form: gfree.splice(i, 1)[0], back: true }); }
     left--;
   }
   // 2. les calculs
   for (const form of free) use('m', { key: form === 'mul' ? peek(P, 'f', FACT_KEYS, 1, used)[0] : peek(P, 'd', DIV_KEYS, 1, used)[0], form });
   // 3. la grammaire ; pour les verbes, deux phrases au plus, le reste avec le pronom
-  if (S.g.startsWith('gate')) peek(P, 'g', MOTS.gates.map(g => 'g:' + g.id), 4 - by.g.length, used).forEach(k => use('g', { key: k, form: S.g }));
-  else {
+  const gates = gfree.filter(f => f.startsWith('gate')), verbs = gfree.filter(f => f.startsWith('verb'));
+  if (gates.length) peek(P, 'g', MOTS.gates.map(g => 'g:' + g.id), gates.length, used).forEach(k => use('g', { key: k, form: gates[0] }));
+  if (verbs.length) {
+    let need = verbs.length;
     const skey = i => `v:${VSENT[i].v}:${VSENT[i].p}`;
-    for (let n = 0; n < 2 && by.g.length < 4; n++) {
+    for (let n = 0; n < 2 && need; n++, need--) {
       const ex = new Set(VSENT.map((x, i) => used.has(skey(i)) ? 'p:' + i : '').filter(Boolean));
       const s = peek(P, 'p', VSENT.map((x, i) => 'p:' + i), 1, ex)[0], i = +s.slice(2);
-      use('g', { key: skey(i), form: S.g, sent: i });
+      use('g', { key: skey(i), form: verbs[0], sent: i });
     }
-    peek(P, 'v', VERB_KEYS, 4 - by.g.length, used).forEach(k => use('g', { key: k, form: S.g }));
+    if (need) peek(P, 'v', VERB_KEYS, need, used).forEach(k => use('g', { key: k, form: verbs[0] }));
   }
   // 4. l'orthographe, avec au moins `fresh` mots nouveaux
   const pool = WORDS.filter(w => S.stars.includes(w.s)), keys = ws => ws.map(w => 'w:' + w.id);
@@ -209,8 +252,9 @@ function buildStage(P, id, now = new Date()) {
   peek(P, 'w' + S.stars.join(''), keys(pool), 4 - by.s.length, used).forEach(k => use('s', { key: k, form: 'word' }));
   // 5. mélange, jamais plus de deux du même genre de suite ; dans chaque genre, ses ratés passent en premier
   let order;
-  do order = shuffle([...'mmmmggggssss']); while (order.some((k, i) => i > 1 && k === order[i - 1] && k === order[i - 2]));
+  do order = shuffle([...'mmmmggggssss']); while (phrase && order[11] !== 'g' || order.some((k, i) => i > 1 && k === order[i - 1] && k === order[i - 2]));
   for (const k in by) by[k] = by[k].filter(q => q.back).concat(shuffle(by[k].filter(q => !q.back)));
+  if (phrase) by.g.push(phrase);
   return order.map(k => dress(by[k].shift()));
 }
 /* Ce qui est tiré au hasard dans une question est fixé une fois : elle est la même après une pause */
@@ -255,6 +299,7 @@ function view(q) {
   }
   if (t === 'g') {
     const x = gateById(q.key.slice(2)), show = x.s.startsWith('▢') ? cap : s => s;
+    if (q.form === 'phrase') return { ui: 'type', phrase: true, audio: x.id, say: x.say, show: '', ask: 'La phrase de Grand-Père : écoute, puis écris <b>toute la phrase</b>.', pre: '', answer: x.say, right: x.say, explain: '' };
     const base = { audio: x.id, say: x.say, answer: x.a, right: show(x.a), explain: x.e, show: `<div class="sentence">${blank(x.s)}</div>` };
     return q.form === 'gatetype' ? Object.assign(base, { ui: 'type', sent: x.s, ask: 'Écris le mot qui manque.', pre: '' })
       : Object.assign(base, { ui: 'choice', ask: 'Quel mot manque ?', label: show });
@@ -283,6 +328,35 @@ function typedOk(q, input) {
 }
 const answerOk = (q, input) => view(q).ui === 'type' ? typedOk(q, input) : input === view(q).answer;
 
+/* ---------- La phrase de Grand-Père ----------
+   Les phrases des portes, toutes enregistrées, de PHRASE_MAX caractères au plus. */
+const PHRASES = () => MOTS.gates.filter(g => g.say.length <= PHRASE_MAX);
+const phraseWords = q => gateById(q.key.slice(2)).say.split(' ').map(t => ({ t, n: norm(t) }));
+/* Les places des mots faux ou oubliés (plus longue suite commune) ; only : ne regarder que ces places */
+function wrongWords(q, input, only) {
+  const all = phraseWords(q).map((w, i) => ({ n: w.n, i })).filter(w => w.n && (!only || only.includes(w.i))), typed = norm(input || '').split(' ').filter(Boolean);
+  const L = Array.from({ length: all.length + 1 }, () => Array(typed.length + 1).fill(0));
+  for (let i = all.length - 1; i >= 0; i--) for (let j = typed.length - 1; j >= 0; j--) L[i][j] = all[i].n === typed[j] ? 1 + L[i + 1][j + 1] : Math.max(L[i + 1][j], L[i][j + 1]);
+  const bad = []; let i = 0, j = 0;
+  while (i < all.length) { if (j < typed.length && all[i].n === typed[j] && L[i][j] === 1 + L[i + 1][j + 1]) { i++; j++; } else if (j < typed.length && L[i][j + 1] >= L[i + 1][j]) j++; else bad.push(all[i++].i); }
+  if (!bad.length) { let k = all.findIndex((w, n) => w.n !== typed[n]); bad.push(all[k < 0 ? all.length - 1 : k].i); }   // un mot en trop, ou « Valider » oublié
+  return bad;
+}
+const phraseRollOk = (q, wrong, input) => norm(input) === phraseWords(q).filter((w, i) => wrong.includes(i)).map(w => w.n).join(' ');
+
+/* ---------- La fiche de Grand-Père : une fois par question, sans chrono ---------- */
+function noteDue(run) {
+  const R = riverOf(run.id), q = stageQ(run);
+  if (!R || !R.note || !q || run.phase !== 'ask' || run.noted === run.i || FORM_KIND(q.form) !== 'g') return false;
+  return R.note === 'all' || run.i === run.qs.findIndex(x => FORM_KIND(x.form) === 'g');
+}
+const NOTE_GATE = { "c'est": 'cela est.', "s'est": "il s'est levé.", ces: 'ceux-là.', ses: 'les siens.', sais: 'je sais, tu sais.', sait: 'il sait.' };
+/* La règle seule : ni la phrase, ni la personne demandée */
+function noteHTML(q) {
+  if (q.key[0] === 'v') return conjTable(q.key.split(':')[1], -1);
+  return `<ul class="rules">${(q.form === 'gate2' ? q.opts : FORMS).map(f => `<li><b>${f}</b> ${f === "c'est" || f === 'ces' || f === 'ses' ? '=' : ':'} ${NOTE_GATE[f]}</li>`).join('')}</ul>`;
+}
+
 /* ---------- Le moteur d'une étape ----------
    run.phase : 'ask' (question, chrono) ou 'roll' (chavirée : la réponse est montrée, puis elle la redonne sans chrono).
    run.over : 'won' à la 12e question, 'lost' au chavirage maxFalls + 1. */
@@ -291,16 +365,17 @@ function startStage(P, id, now = new Date()) {
   return P.runs[id];
 }
 const stageQ = run => run.qs[run.i];
-function showStageQ(P, run) { const q = stageQ(run); if (q) noteSeen(P, [q.key, q.sent != null ? 'p:' + q.sent : null]); }
+function showStageQ(P, run) { const q = stageQ(run); if (q) noteSeen(P, [q.key, q.sent != null ? 'p:' + q.sent : null, q.form === 'phrase' ? 'ph:' + q.key.slice(2) : null]); }
 function advance(P, run) { run.i++; run.phase = 'ask'; if (run.i >= N_Q) run.over = 'won'; else showStageQ(P, run); }
 /* ok : juste ; t : secondes, ou null si le temps est écoulé. Renvoie ce que la réponse a rapporté. */
 function answerStage(P, run, ok, t, now = new Date()) {
   if (run.over || run.phase !== 'ask') return null;
-  const q = stageQ(run), kind = FORM_KIND(q.form), lim = limitOf(q, P), out = { ok, elan: false, pay: 0 };
-  const s = P.stats[kind] = P.stats[kind] || { n: 0, ok: 0, t: [] };
+  const q = stageQ(run), kind = FORM_KIND(q.form), lim = limitOf(q, P, run.id), R = riverOf(run.id), out = { ok, elan: false, pay: 0 };
+  const sk = R ? `${R.id}:${q.form === 'phrase' ? 'p' : kind}` : kind;   // les rivières à part, pour le bilan
+  const s = P.stats[sk] = P.stats[sk] || { n: 0, ok: 0, t: [] };
   s.n++; if (ok) s.ok++; if (t != null) s.t = s.t.concat(Math.round(t * 10) / 10).slice(-300);
   if (ok) {
-    run.right++; out.pay = PAY[kind];
+    run.right++; out.pay = (q.form === 'phrase' ? PHRASE_PAY : PAY[kind]) * multOf(run.id);
     if (kind !== 'g' && t != null && t <= lim / 2) { out.elan = true; run.elan++; out.pay += ELAN; }
     run.pot += out.pay; noteRight(P, q.key, isoDay(now));
     if (kind === 's' && !P.known.includes(q.key.slice(2))) P.known.push(q.key.slice(2));
@@ -318,10 +393,11 @@ function rolled(P, run) { if (run.phase !== 'roll' || run.over) return; P.rolls+
 function finishStage(P, run, now = new Date()) {
   if (!run.over || P.runs[run.id] !== run) return null;
   const won = run.over === 'won', day = isoDay(now), id = run.id;
-  const out = { won, pot: run.pot, bonus: won && P.bonus[id] !== day ? STAGE_BONUS : 0, paddle: false, first: won && !P.done[id] };
+  const out = { won, pot: run.pot, bonus: won && P.bonus[id] !== day ? STAGE_BONUS * multOf(id) : 0, paddle: false, flag: false, first: won && !P.done[id] };
   out.banked = won ? run.pot + out.bonus : Math.floor(run.pot / 2);
   P.galets += out.banked; P.earned += out.banked;
   if (won) { P.bonus[id] = day; markDone(P, id, now); P.best[id] = P.best[id] == null ? run.falls : Math.min(P.best[id], run.falls); }
+  if (won && riverOf(id) && run.falls === 0 && !P.flags.includes(id)) { out.flag = true; P.flags.push(id); }   // un drapeau d'or ne se perd jamais
   if (run.elan >= PADDLE_ELANS) { out.paddle = true; if (!P.paddles.includes(id)) P.paddles.push(id); }
   P.stageLog = P.stageLog.concat({ d: now.toISOString(), id, won, falls: run.falls, right: run.right, n: run.right + run.falls, elan: run.elan, galets: out.banked }).slice(-300);
   delete P.runs[id];
@@ -338,11 +414,12 @@ function startStop(P, id, now = new Date()) {
   return st;
 }
 const optsOf = id => { const q = bankQ(id); return shuffle([q.a, ...q.o]); };
+const stopPay = st => STOP_PAY * multOf(st.id);
 function answerStop(P, st, ok, now = new Date()) {
   if (st.phase !== 'ask') return;
-  const q = st.qs[st.i]; noteSeen(P, [q.id]);
+  const q = st.qs[st.i]; noteSeen(P, [q.id]); P.asked[q.id] = 1;
   const s = P.stats[st.id] = P.stats[st.id] || { n: 0, ok: 0 }; s.n++;
-  if (ok) { s.ok++; st.right++; P.galets += STOP_PAY; P.earned += STOP_PAY; stopNext(P, st, now); }
+  if (ok) { s.ok++; st.right++; P.galets += stopPay(st); P.earned += stopPay(st); stopNext(P, st, now); }
   else {
     st.missed.push(q.id); st.phase = 'card';
     const l = bankQ(q.id).lesson, n = P.lieu[l] || 0; P.lieu[l] = n + 1; st.lieu = n % 2;   // les deux phrases de l'hôte alternent
@@ -352,17 +429,47 @@ function stopNext(P, st, now = new Date()) {
   st.i++; st.phase = 'ask';
   if (st.i < STOP_N) return;
   const day = isoDay(now), good = st.right >= PASS;
-  st.phase = 'verdict'; st.pass = good || st.id === 'V';
-  st.bonus = good && P.bonus[st.id] !== day ? STOP_BONUS : 0;
+  st.phase = 'verdict'; st.pass = good || st.id === 'V' || !!st.river;
+  st.bonus = good && P.bonus[st.id] !== day ? STOP_BONUS * multOf(st.id) : 0;
   if (good) P.bonus[st.id] = day;
   P.galets += st.bonus; P.earned += st.bonus;
   if (st.id === 'V') P.pieces = Math.max(P.pieces, st.right);
   st.queue = st.missed.slice();   // réussi ou non, une question ratée revient avant de repartir
-  P.stopLog = P.stopLog.concat({ d: now.toISOString(), id: st.id, right: st.right, n: STOP_N, missed: st.missed.slice() }).slice(-100);
+  const log = st.river ? 'veilLog' : 'stopLog';
+  P[log] = P[log].concat({ d: now.toISOString(), id: st.id, right: st.right, n: STOP_N, missed: st.missed.slice(), asked: st.qs.map(q => q.id) }).slice(-100);
 }
 /* La reprise : seulement les questions ratées, sans chrono et sans galet, chacune jusqu'à ce qu'elle soit juste */
 function answerDetour(st, ok) { const q = st.queue.shift(); if (!ok) st.queue.push(q); return !st.queue.length; }
 function finishStop(P, st, now = new Date()) { if (st.queue && st.queue.length) return false; markDone(P, st.id, now); delete P.stops[st.id]; return true; }
+
+/* ---------- Les veillées : les leçons du Rhône reviennent ----------
+   Un arrêt sans porte fermée : mêmes réponses, mêmes reprises, même état dans P.stops. Toutes les questions viennent de contenu.json. */
+const HOST_OF = { geneve: 'G', lyon: 'L', valence: 'V' }, VEIL_MISSES = 4;
+const bankOf = id => Object.keys(HOST_OF).find(b => BANK[b].questions.some(q => q.id === id));
+/* Ratée sur le Rhône ou à une veillée, et pas réussie depuis */
+function veilMisses(P) {
+  const s = new Set();
+  P.stopLog.concat(P.veilLog).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).forEach(l => { (l.asked || []).forEach(q => s.delete(q)); l.missed.forEach(q => s.add(q)); });
+  return s;
+}
+/* Une ancienne sauvegarde ne note pas tout : ce qui est récent, ou sorti du tirage de sa leçon, a été demandé */
+const everAsked = (P, q) => !!P.asked[q.id] || P.recent.includes(q.id) || Array.isArray(P.bags['q:' + q.lesson]) && !P.bags['q:' + q.lesson].includes(q.id);
+function startVeil(P, river, now = new Date()) {
+  const id = river + '-v'; if (P.stops[id]) return P.stops[id];
+  const V = RIVERS[river].veil, banks = Object.keys(V), several = banks.length > 1, quota = several ? { ...V } : { ...BANK[banks[0]].draw }, out = [];
+  const all = banks.flatMap(b => BANK[b].questions.map(q => ({ q, bank: b, slot: several ? b : q.lesson }))), miss = veilMisses(P);
+  // d'abord dans le tirage de la leçon, puis au-delà s'il le faut ; au Verdon, le partage entre les trois hôtes ne bouge jamais
+  const take = (l, max) => { for (const strict of several ? [true] : [true, false]) for (const x of l) { if (out.length >= STOP_N || !max) return; if (out.includes(x) || strict && !(quota[x.slot] > 0)) continue; out.push(x); quota[x.slot]--; max--; } };
+  const old = shuffle(all.filter(x => miss.has(x.q.id))), rest = shuffle(all.filter(x => !miss.has(x.q.id)));
+  take(old, VEIL_MISSES); take(rest.filter(x => !everAsked(P, x.q)), STOP_N); take(rest, STOP_N);
+  const qs = several ? [0, 1, 2].flatMap(i => banks.map(b => out.filter(x => x.bank === b)[i])).filter(Boolean) : out;   // chacun son tour
+  return P.stops[id] = { id, river, qs: qs.map(x => ({ id: x.q.id, o: optsOf(x.q.id) })), i: 0, right: 0, missed: [], phase: 'scene', start: now.toISOString() };
+}
+
+/* ---------- Le temps de jeu : des secondes par jour ---------- */
+const PLAY_IDLE = 60;
+function notePlay(P, secs, now = new Date()) { const d = isoDay(now); P.played[d] = Math.round(((P.played[d] || 0) + secs) * 10) / 10; }
+const playsNow = (visible, idle) => visible && idle <= PLAY_IDLE;
 
 /* ---------- La boutique : Le Ponton aux Trésors. Seulement l'apparence. ---------- */
 const SHOP = [
@@ -379,33 +486,48 @@ const SHOP = [
   { id: 'proue', price: 500, elena: 'Proue de licorne', sarah: 'Proue de dragon', feat: 'Arrive à Uchaux.' },
   { id: 'kayak', price: 650, elena: 'Le Carrosse des eaux', sarah: 'Le Vaisseau fantôme', feat: 'Gagne les six étapes avec 1 chavirage au plus dans chacune.' }
 ];
-const goodie = id => SHOP.find(g => g.id === id);
+/* Les trésors des rivières : en vente quand leur rivière est ouverte */
+const RIVER_SHOP = [
+  { id: 'ombrelle', river: 'gardon', price: 120, elena: 'Ombrelle à volants', sarah: 'Ombrelle chauve-souris' },
+  { id: 'laurier', river: 'gardon', price: 240, elena: "Couronne de laurier d'or", sarah: 'Casque de gladiateur noir', feat: 'Gagne les quatre étapes du Gardon.' },
+  { id: 'guirlande', river: 'ardeche', price: 240, elena: 'Guirlande de lavande', sarah: 'Guirlande de petites lunes' },
+  { id: 'grotte', river: 'ardeche', price: 400, elena: 'Le cheval de la grotte, peint sur la coque', sarah: 'Le lion de la grotte, peint sur la coque', feat: "Gagne un drapeau d'or." },
+  { id: 'suiveur', river: 'verdon', price: 400, elena: 'Une libellule géante qui la suit', sarah: 'Une chouette de nuit qui la suit' },
+  { id: 'ailes', river: 'verdon', price: 800, elena: 'Ailes de fée turquoise', sarah: 'Ailes de dragon noir', feat: "Gagne quatre drapeaux d'or, sur n'importe quelles rivières." }
+];
+const GOODS = SHOP.concat(RIVER_SHOP);
+const goodie = id => GOODS.find(g => g.id === id);
+const goodOpen = (P, id) => !goodie(id).river || riverOpen(P, goodie(id).river);
 /* L'exploit demandé : { n, of } */
 function feat(P, id) {
   if (id === 'pagaie2') return { n: Object.values(P.best).some(f => f === 0) ? 1 : 0, of: 1 };
   if (id === 'proue') return { n: P.done.A ? 1 : 0, of: 1 };
   if (id === 'kayak') return { n: STAGE_IDS.filter(s => P.best[s] != null && P.best[s] <= 1).length, of: 6 };
+  if (id === 'laurier') return { n: riverWins(P, 'gardon'), of: 4 };
+  if (id === 'grotte') return { n: Math.min(1, P.flags.length), of: 1 };
+  if (id === 'ailes') return { n: Math.min(4, P.flags.length), of: 4 };
   return { n: 0, of: 0 };
 }
 const featOk = (P, id) => { const f = feat(P, id); return f.n >= f.of; };
-const canBuy = (P, id) => !!goodie(id) && !P.owned.includes(id) && featOk(P, id) && P.galets >= goodie(id).price;
+const canBuy = (P, id) => !!goodie(id) && !P.owned.includes(id) && goodOpen(P, id) && featOk(P, id) && P.galets >= goodie(id).price;
 function buy(P, id, now = new Date()) {
   if (!canBuy(P, id)) return false;
   P.galets -= goodie(id).price; P.owned.push(id); P.buys.push({ d: now.toISOString(), id }); wear(P, id, true);
   return true;
 }
-/* Une pièce par place : les deux pagaies partagent la leur, le grand mono-kayak remplace la peinture et la proue */
-const CLASH = { pagaie: ['pagaie2'], pagaie2: ['pagaie'], kayak: ['peinture', 'proue'], peinture: ['kayak'], proue: ['kayak'] };
+/* Une pièce par place : les deux pagaies partagent la leur, le grand mono-kayak remplace la peinture et la proue ;
+   la couronne et le casque vont sur la même tête, l'animal de la grotte est une peinture de coque */
+const CLASH = { pagaie: ['pagaie2'], pagaie2: ['pagaie'], kayak: ['peinture', 'proue', 'grotte'], peinture: ['kayak', 'grotte'], proue: ['kayak'], grotte: ['peinture', 'kayak'], casque: ['laurier'], laurier: ['casque'] };
 function wear(P, id, on) {
   if (!P.owned.includes(id)) return;
   if (on) { P.worn[id] = true; (CLASH[id] || []).forEach(x => delete P.worn[x]); } else delete P.worn[id];
 }
 
 /* ---------- Simulation : la chance de gagner une étape selon la justesse ---------- */
-function simulate(acc, N = 4000, fallsAllowed = MAX_FALLS) {
+function simulate(acc, N = 4000, fallsAllowed = MAX_FALLS, river = null) {
   let won = 0;
   const P = { stats: {}, miss: {}, okDays: {}, known: [], bags: {}, recent: [], pieces: fallsAllowed > MAX_FALLS ? PASS : 0, falls: 0, rolls: 0 };
-  const qs = Array.from({ length: N_Q }, () => ({ key: 'f:7×8', form: 'mul' })), id = fallsAllowed > MAX_FALLS ? '6' : '1';
+  const qs = Array.from({ length: N_Q }, () => ({ key: 'f:7×8', form: 'mul' })), id = river || (fallsAllowed > MAX_FALLS ? '6' : '1');
   for (let n = 0; n < N; n++) {
     const run = { id, qs, i: 0, falls: 0, right: 0, elan: 0, pot: 0, phase: 'ask', missed: [], over: null };
     while (!run.over) { answerStage(P, run, Math.random() < acc, 5); rolled(P, run); }
