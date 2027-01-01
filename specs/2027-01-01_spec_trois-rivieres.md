@@ -138,7 +138,7 @@ After stage 2 of each river there is a camp by the water. {pet} lights the souve
 | Ardèche | la lampe du Routeur | le Routeur de Lyon | 8 from `lyon`, the Internet |
 | Verdon | the lantern, the lamp and the astrolabe | all three, in turn | 3 from `geneve`, 3 from `lyon`, 2 from `valence` |
 
-> Gardon: La nuit tombe. {pet} allume la lanterne. La flamme grandit, et dedans... une moustache ! « Qui va là ? Encore vous ? Bon. Puisque vous êtes réveillée, j'ai des questions. »
+> Gardon: La nuit tombe. {pet} allume la lanterne. La flamme grandit, et dedans... une moustache ! « Qui va là ? Encore vous ? Bon. Puisque personne ne dort, j'ai des questions. »
 > Ardèche: La lampe clignote : bip, bip, bip. « Connexion établie ! C'est le Routeur. Je m'ennuyais un peu. On joue ? »
 > Verdon: Trois lumières dans la nuit noire. Le garde, le Routeur et le marchand parlent tous en même temps. « Chacun son tour ! » dit {pet}.
 
