@@ -367,6 +367,8 @@ function startStage(P, id, now = new Date()) {
 const stageQ = run => run.qs[run.i];
 function showStageQ(P, run) { const q = stageQ(run); if (q) noteSeen(P, [q.key, q.sent != null ? 'p:' + q.sent : null, q.form === 'phrase' ? 'ph:' + q.key.slice(2) : null]); }
 function advance(P, run) { run.i++; run.phase = 'ask'; if (run.i >= N_Q) run.over = 'won'; else showStageQ(P, run); }
+/* Appelée quand la question s'affiche avec son chrono. Quittée puis rouverte : chrono neuf, mais plus d'élan sur cette question */
+function openQ(run) { run.again = run.seen === run.i; run.seen = run.i; }
 /* ok : juste ; t : secondes, ou null si le temps est écoulé. Renvoie ce que la réponse a rapporté. */
 function answerStage(P, run, ok, t, now = new Date()) {
   if (run.over || run.phase !== 'ask') return null;
@@ -376,7 +378,7 @@ function answerStage(P, run, ok, t, now = new Date()) {
   s.n++; if (ok) s.ok++; if (t != null) s.t = s.t.concat(Math.round(t * 10) / 10).slice(-300);
   if (ok) {
     run.right++; out.pay = (q.form === 'phrase' ? PHRASE_PAY : PAY[kind]) * multOf(run.id);
-    if (kind !== 'g' && t != null && t <= lim / 2) { out.elan = true; run.elan++; out.pay += ELAN; }
+    if (kind !== 'g' && !run.again && t != null && t <= lim / 2) { out.elan = true; run.elan++; out.pay += ELAN; }
     run.pot += out.pay; noteRight(P, q.key, isoDay(now));
     if (kind === 's' && !P.known.includes(q.key.slice(2))) P.known.push(q.key.slice(2));
     advance(P, run);

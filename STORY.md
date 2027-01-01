@@ -54,7 +54,7 @@ Le lendemain de l'arrivée, à la première ouverture de la carte, une scène à
 - Une erreur ou le temps écoulé : le mono-kayak chavire. La réponse et sa règle s'affichent, puis l'esquimautage : elle redonne la réponse elle-même, sans chrono, sans autre pénalité.
 - Réponse tapée : le mot seul, un morceau de la phrase qui le contient (« je fais ») ou la phrase entière sont acceptés.
 - Trois chavirages permis. Au quatrième, l'étape recommence au bivouac, c'est-à-dire au début de cette étape, jamais plus loin.
-- Quitter ne fait rien gagner et rien perdre : même question, même nombre de chavirages, chrono neuf.
+- Quitter ne fait rien perdre : même question, même nombre de chavirages, chrono neuf. Mais une question quittée puis rouverte ne donne plus d'élan, sur le Rhône comme sur les rivières.
 - En calcul et en orthographe, une réponse dans la première moitié du temps donne un élan. Jamais en grammaire : on y prend le temps de lire. Six élans dans une étape donnent une pagaie d'or, même si l'étape est perdue.
 - Jusqu'à 3 questions sur 12 viennent des ratés du profil. Un raté réussi deux jours différents sort de la liste.
 

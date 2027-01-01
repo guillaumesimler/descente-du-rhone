@@ -173,6 +173,7 @@ function noteRead() { if (!U || !noteDue(U.run)) return; U.run.noted = U.run.i; 
 function ask() {
   if (noteDue(U.run)) return showNote();
   const run = U.run, q = stageQ(run), v = view(q);
+  openQ(run); save();
   Object.assign(U, { q, view: v, input: '', opts: q.opts, on: answered, locked: false });
   hud(); el('scene').className = 'scene'; setCard(clockHTML + bodyHTML(v, q.opts), 'q-' + v.ui + (v.phrase ? ' phrase' : '')); showInput();
   if (v.word || v.phrase) later(() => replay(false), 200);

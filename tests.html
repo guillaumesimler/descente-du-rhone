@@ -239,6 +239,15 @@ const openAll = P => STEPS.forEach(s => { P.done[s.id] = { first: D(1).toISOStri
       const g0 = P.galets, x = startStage(P, id, D(4)); for (let i = 0; i < 5; i++) answerStage(P, x, true, 29, D(4)); ok(P.galets === g0, r + ' payé en pause'); const pot = x.pot; while (!x.over) { answerStage(P, x, false, 1, D(4)); rolled(P, x); } finishStage(P, x, D(4)); ok(P.galets === g0 + Math.floor(pot / 2), r + ' moitié'); }
     const P = arrived('elena'), r = startStage(P, 'verdon-1', D(1)); while (r.i < 11) answerStage(P, r, true, 20, D(1)); ok(answerStage(P, r, true, 1, D(1)).pay === 15, 'la phrase paie 5 × 3'); ok(P.stats['verdon:p'].n === 1 && P.stats['verdon:g'].n === 3 && !P.stats.g, 'chiffres mêlés au Rhône');
   });
+  await T('Question quittée puis rouverte : chrono neuf, mais pas d\'élan ; la suivante en redonne', ok => {
+    for (const id of STAGE_IDS.concat(RIVER_STAGE_IDS)) { const disk = new FakeDisk(), g = loadGame(disk), P = openProfile(g, 'elena', D(1), disk); openAll(P); const r = startStage(P, id, D(1)), fast = x => FORM_KIND(stageQ(x).form) !== 'g'; while (!(fast(r) && r.qs.slice(r.i + 1).some(q => FORM_KIND(q.form) !== 'g'))) { openQ(r); answerStage(P, r, true, 20, D(1)); }
+      const i = r.i, kind = FORM_KIND(stageQ(r).form); openQ(r); saveGame(g, disk); const Q = loadGame(disk).profiles.elena, x = startStage(Q, id, D(1)); openQ(x); const a = answerStage(Q, x, true, .5, D(1)); ok(x.i === i + 1 && a.ok && !a.elan && a.pay === PAY[kind] * multOf(id), id + ' : élan après un retour');
+      while (!fast(x)) { openQ(x); answerStage(Q, x, true, 20, D(1)); } openQ(x); ok(answerStage(Q, x, true, .5, D(1)).elan, id + ' : plus d\'élan à la question suivante'); }
+  });
+  await T('La même chose à l\'écran', async ok => {
+    const keep = JSON.stringify(G); choose('sarah'); await wait(4); const P = me(); openAll(P); P.runs = {};
+    const r = startStage(P, '1', D(1)), k = r.qs.findIndex(q => FORM_KIND(q.form) === 'm'); [r.qs[0], r.qs[k]] = [r.qs[k], r.qs[0]]; await nav('#etape/1'); await click("Reprendre l'étape"); await nav('#carte'); G = loadGame(); await nav('#etape/1'); await click("Reprendre l'étape"); const e = me().runs[1].elan; give(true); ok(me().runs[1].i === 1 && me().runs[1].elan === e, 'élan après un retour'); ok(!/élan/.test(app.querySelector('#card').textContent), "l'élan est annoncé"); await nav('#carte'); G = JSON.parse(keep); save();
+  });
   await T('Simulation des rivières : à 3 points près', ok => { const W = { .6: [.44, .23, .08], .7: [.72, .49, .25], .8: [.93, .79, .56], .9: [1, .97, .89] }; for (const a in W) RIVER_IDS.forEach((r, i) => { const s = simulate(+a, 12000, 0, r + '-1'); ok(Math.abs(s - W[a][i]) <= .03, `${r} à ${a} : ${s.toFixed(3)} au lieu de ${W[a][i]}`); }); });
   await T('Temps de jeu : par jour et par fille, page visible et touchée', ok => { const P = fresh('elena'); notePlay(P, 5, D(1)); notePlay(P, 5.5, D(1)); notePlay(P, 3, D(2)); ok(P.played['2027-01-01'] === 10.5 && P.played['2027-01-02'] === 3, 'somme'); ok(playsNow(true, 59) && playsNow(true, 60) && !playsNow(true, 61) && !playsNow(false, 1), 'quand'); });
 
