@@ -256,22 +256,29 @@ function view(q) {
   if (t === 'g') {
     const x = gateById(q.key.slice(2)), show = x.s.startsWith('▢') ? cap : s => s;
     const base = { audio: x.id, say: x.say, answer: x.a, right: show(x.a), explain: x.e, show: `<div class="sentence">${blank(x.s)}</div>` };
-    return q.form === 'gatetype' ? Object.assign(base, { ui: 'type', ask: 'Écris le mot qui manque.', pre: '' })
+    return q.form === 'gatetype' ? Object.assign(base, { ui: 'type', sent: x.s, ask: 'Écris le mot qui manque.', pre: '' })
       : Object.assign(base, { ui: 'choice', ask: 'Quel mot manque ?', label: show });
   }
   if (t === 'v') {
     const [, v, p] = q.key.split(':'), ans = VERBS[v].f[p], x = q.sent != null ? VSENT[q.sent] : null;
     const pr = +p === 0 && /^[aeiouéèêh]/i.test(ans) ? "j'" : PRON[p][q.pron || 0] + ' ';
     const base = { answer: ans, right: x ? ans : pr + ans, explain: conjTable(v, +p), ask: `Le verbe <b>${v}</b>, au présent`, show: `<div class="sentence">${blank(x ? x.s : cap(pr) + '▢')}</div>` };
-    return q.form === 'verbtype' ? Object.assign(base, { ui: 'type', pre: '', say: x ? '' : pr + ans }) : Object.assign(base, { ui: 'choice', label: s => s });
+    return q.form === 'verbtype' ? Object.assign(base, { ui: 'type', sent: x ? x.s : '', pre: '', say: x ? '' : pr + ans }) : Object.assign(base, { ui: 'choice', label: s => s });
   }
   const w = wordById(q.key.slice(2)), tp = typeParts(w);
   return { ui: 'type', word: true, audio: w.id, say: w.say, show: '', ask: w.prompt ? 'Écoute la phrase, puis écris le <b>premier mot</b>.' : 'Écoute, puis écris le mot.', pre: tp.pre, answer: tp.rest, right: w.w, explain: w.tip || '', hint: w.clue || HINT[w.cat] || '' };
 }
 /* Réponse tapée : le mot, ou avec ce qui est affiché devant, ou tout ce qui a été entendu ; majuscules et ponctuation ne comptent pas */
 const norm = s => s.replace(/[‐‑‒–\u2014]/g, '-').replace(/[?!.,;:«»"…]/g, ' ').replace(/[’`´]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase().replace(/oe/g, 'œ');
+/* La phrase entière, ou un morceau qui contient le mot : « fais », « je fais », « Je fais la toilette des chiens. » */
+function phrases(sent, answer) {
+  const [a, b] = sent.split('▢'), from = [a.length], to = [0];
+  for (let i = 0; i < a.length; i++) if (a[i] !== ' ' && (i === 0 || a[i - 1] === ' ')) from.push(i);
+  for (let i = 1; i <= b.length; i++) if (b[i - 1] !== ' ' && (i === b.length || b[i] === ' ')) to.push(i);
+  return from.flatMap(i => to.map(j => a.slice(i) + answer + b.slice(0, j)));
+}
 function typedOk(q, input) {
-  const v = view(q), ok = [v.answer, (v.pre || '') + v.answer, v.say || v.answer];
+  const v = view(q), ok = [v.answer, (v.pre || '') + v.answer, v.say || v.answer].concat(v.sent ? phrases(v.sent, v.answer) : []);
   return ok.map(norm).includes(norm(input));
 }
 const answerOk = (q, input) => view(q).ui === 'type' ? typedOk(q, input) : input === view(q).answer;

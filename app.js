@@ -136,13 +136,13 @@ function ask() {
   if (v.word) later(() => replay(false), 200);
   startClock(limitOf(q, me()), () => answered(null));
 }
-function showInput() { const t = el('typed'), a = el('ans'); if (t) t.textContent = U.input; if (a && U.view.ui === 'pad') a.textContent = U.input || '?'; }
+function showInput() { const t = el('typed'), a = el('ans'); if (t) { t.textContent = U.input; t.parentNode.classList.toggle('long', U.input.length > 18); } if (a && U.view.ui === 'pad') a.textContent = U.input || '?'; }
 function press(k) {
   if (!U || U.locked || !U.view || U.view.ui === 'choice') return;
   const pad = U.view.ui === 'pad';
   if (k === 'back') U.input = U.input.slice(0, -1);
   else if (k === 'ok') { if (U.input.trim()) U.on(U.input); return; }
-  else if (U.input.length < (pad ? 3 : 40)) U.input += k;
+  else if (U.input.length < (pad ? 3 : 90)) U.input += k;
   showInput();
 }
 function choosing(i) { if (!U || U.locked) return; U.picked = i; U.on(U.opts[i]); }
