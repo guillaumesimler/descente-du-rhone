@@ -324,7 +324,7 @@ function renderJournal() {
   <section class="mapbox">${mapSVG(P, p.id, () => '')}</section>
   <div class="jcol"><section><h3>Mes souvenirs</h3>${sv.length ? `<ul class="souv">${sv.join('')}</ul>` : '<p>Le sac est encore vide. Le premier souvenir est à Genève.</p>'}</section>
   <section><h3>Mes aventures dans l'eau</h3><p>${P.rolls ? `${P.rolls} esquimautage${P.rolls > 1 ? 's réussis' : ' réussi'} !` : 'Pas encore une goutte sur les moustaches.'}</p></section>
-  <section><h3>Mes pagaies d'or</h3>${P.paddles.length ? `<ul class="padd">${P.paddles.map(s => `<li>${GOLD_PADDLE}<small>${stepById(s).name}</small></li>`).join('')}</ul>` : '<p>Une pagaie d\'or se gagne avec 9 élans dans une étape.</p>'}</section>
+  <section><h3>Mes pagaies d'or</h3>${P.paddles.length ? `<ul class="padd">${P.paddles.map(s => `<li>${GOLD_PADDLE}<small>${stepById(s).name}</small></li>`).join('')}</ul>` : `<p>Une pagaie d'or se gagne avec ${PADDLE_ELANS} élans dans une étape, en calcul et en orthographe.</p>`}</section>
   <section><h3>Ce que porte ${p.pet}</h3><p>${worn.length ? worn.map(g => g[p.id]).join(', ') + '.' : 'Rien pour l\'instant. Le Ponton aux Trésors est ouvert !'}</p></section>
   <section><h3>Les mots que je sais écrire maintenant</h3>${words.length ? `<p class="words">${words.map(w => `<span>${w}</span>`).join(' ')}</p>` : '<p>La page se remplira pendant la descente.</p>'}</section></div></div>`, 'page-journal');
 }

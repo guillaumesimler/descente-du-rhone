@@ -28,7 +28,7 @@ Il neige, les remontées sont fermées. Les deux filles descendent chez Grand-P�
 - Réponse tapée : le mot seul, un morceau de la phrase qui le contient (« je fais ») ou la phrase entière sont acceptés.
 - Trois chavirages permis. Au quatrième, l'étape recommence au bivouac, c'est-à-dire au début de cette étape, jamais plus loin.
 - Quitter ne fait rien gagner et rien perdre : même question, même nombre de chavirages, chrono neuf.
-- Une réponse dans la première moitié du temps donne un élan. Neuf élans dans une étape donnent une pagaie d'or, même si l'étape est perdue.
+- En calcul et en orthographe, une réponse dans la première moitié du temps donne un élan. Jamais en grammaire : on y prend le temps de lire. Six élans dans une étape donnent une pagaie d'or, même si l'étape est perdue.
 - Jusqu'à 3 questions sur 12 viennent des ratés du profil. Un raté réussi deux jours différents sort de la liste.
 
 | Étape | Calcul | Grammaire | Orthographe |

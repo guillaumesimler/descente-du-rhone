@@ -114,7 +114,7 @@ const N_Q = 12, MAX_FALLS = 3, N_MISSES = 3;
 const LIMIT = { m: 8, gc: 12, gt: 25, s: 25 };         // secondes
 const LIMIT_FOR = { sarah: { m: 15, gc: 15, gt: 30, s: 30 } };   // temps propres à un profil
 const PAY = { m: 1, g: 2, s: 3 }, ELAN = 1, STAGE_BONUS = 15, STOP_PAY = 2, STOP_BONUS = 10;
-const PADDLE_ELANS = 9, PASS = 6, STOP_N = 8, STOP_LIMIT = 20;
+const PADDLE_ELANS = 6, PASS = 6, STOP_N = 8, STOP_LIMIT = 20;
 /* m : les quatre formes de calcul ; g : la forme de grammaire ; stars : les mots ; fresh : mots nouveaux au moins */
 const STAGES = {
   1: { m: ['mul', 'mul', 'mul', 'mul'], g: 'gate2', stars: [1], fresh: 0 },
@@ -301,7 +301,7 @@ function answerStage(P, run, ok, t, now = new Date()) {
   s.n++; if (ok) s.ok++; if (t != null) s.t = s.t.concat(Math.round(t * 10) / 10).slice(-300);
   if (ok) {
     run.right++; out.pay = PAY[kind];
-    if (t != null && t <= lim / 2) { out.elan = true; run.elan++; out.pay += ELAN; }
+    if (kind !== 'g' && t != null && t <= lim / 2) { out.elan = true; run.elan++; out.pay += ELAN; }
     run.pot += out.pay; noteRight(P, q.key, isoDay(now));
     if (kind === 's' && !P.known.includes(q.key.slice(2))) P.known.push(q.key.slice(2));
     advance(P, run);
